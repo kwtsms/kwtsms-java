@@ -18,7 +18,7 @@ Call every kwtSMS REST endpoint directly with `java.net.HttpURLConnection` - no 
 ## Prerequisites
 
 - JDK 8 or higher
-- A kwtSMS account with API credentials ([sign up free](https://www.kwtsms.com/signup/))
+- A kwtSMS account with API credentials ([sign up free](https://www.kwtsms.com/cportal/signup/?utm_source=java&utm_medium=readme&utm_campaign=integrations))
 
 ## Step 1: Configure credentials
 

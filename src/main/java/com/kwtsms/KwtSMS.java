@@ -356,7 +356,7 @@ public class KwtSMS {
                 return new SendResult("OK",
                         objToString(response.get("msg-id")),
                         objToInt(response.get("numbers")),
-                        objToInt(response.get("points-charged")),
+                        objToDouble(response.get("points-charged")), // 2026-12-03 21:54 +03: pointsCharged Integer->Double, keep decimal credits (#2172)
                         balanceAfter,
                         objToLong(response.get("unix-timestamp")),
                         null, null, null, invalidEntries);
@@ -423,7 +423,7 @@ public class KwtSMS {
         List<String> msgIds = new ArrayList<>();
         List<BatchError> errors = new ArrayList<>();
         int totalNumbers = 0;
-        int totalPoints = 0;
+        double totalPoints = 0; // 2026-12-03 21:54 +03: pointsCharged Integer->Double, keep decimal credits (#2172)
         Double lastBalance = null;
 
         for (int index = 0; index < batches.size(); index++) {
@@ -667,7 +667,8 @@ public class KwtSMS {
         return value == null ? null : value.toString();
     }
 
-    private static Double objToDouble(Object value) {
+    // 2026-12-03 21:54 +03: package-private (was private) so the unit test can call it (#2172)
+    static Double objToDouble(Object value) {
         if (value instanceof Number) return ((Number) value).doubleValue();
         if (value instanceof String) {
             try { return Double.parseDouble((String) value); } catch (NumberFormatException e) { return null; }

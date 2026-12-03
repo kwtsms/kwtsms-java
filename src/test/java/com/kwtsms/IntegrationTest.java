@@ -177,7 +177,8 @@ class IntegrationTest {
         SendResult result = sms.send(TestNumber.get(),"Java integration test");
 
         assertEquals("OK", result.getResult());
-        assertEquals(1, (int) result.getPointsCharged(), "1 number = 1 credit");
+        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+                 "1 number = 1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
                 "Expected balance: " + expectedBalance);
@@ -192,7 +193,8 @@ class IntegrationTest {
 
         assertEquals("OK", result.getResult());
         assertEquals(2, result.getInvalid().size(), "2 invalid entries");
-        assertEquals(1, (int) result.getPointsCharged(), "1 valid = 1 credit");
+        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+                 "1 valid = 1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
                 "Expected balance: " + expectedBalance);
@@ -206,7 +208,8 @@ class IntegrationTest {
         SendResult result = sms.send(TestNumber.variant("plus"),"Test plus prefix");
 
         assertEquals("OK", result.getResult());
-        assertEquals(1, (int) result.getPointsCharged(), "1 credit");
+        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+                 "1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
                 "Expected balance: " + expectedBalance);
@@ -220,7 +223,8 @@ class IntegrationTest {
         SendResult result = sms.send(TestNumber.variant("00"),"Test 00 prefix");
 
         assertEquals("OK", result.getResult());
-        assertEquals(1, (int) result.getPointsCharged(), "1 credit");
+        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+                 "1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
                 "Expected balance: " + expectedBalance);
@@ -235,7 +239,8 @@ class IntegrationTest {
         SendResult result = sms.send(TestNumber.variant("arabic"), "Test Arabic digits");
 
         assertEquals("OK", result.getResult());
-        assertEquals(1, (int) result.getPointsCharged(), "1 credit");
+        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+                 "1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
                 "Expected balance: " + expectedBalance);
@@ -250,7 +255,8 @@ class IntegrationTest {
 
         assertEquals("OK", result.getResult());
         assertEquals(1, (int) result.getNumbers(), "Deduplicated to 1 number");
-        assertEquals(1, (int) result.getPointsCharged(), "1 credit (deduped)");
+        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+                 "1 credit (deduped)");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
                 "Expected balance: " + expectedBalance);
@@ -265,7 +271,8 @@ class IntegrationTest {
 
         // API accepts unknown sender IDs (falls back to default): consumes 1 credit
         assertEquals("OK", result.getResult());
-        assertEquals(1, (int) result.getPointsCharged(), "1 credit");
+        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+                 "1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
                 "Expected balance: " + expectedBalance);

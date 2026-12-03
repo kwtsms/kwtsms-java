@@ -11,7 +11,8 @@ public final class BulkSendResult {
     private final boolean bulk;
     private final int batches;
     private final int numbers;
-    private final int pointsCharged;
+    // 2026-12-03 21:54 +03: pointsCharged Integer->Double, keep decimal credits (#2172)
+    private final double pointsCharged;
     private final Double balanceAfter;
     private final List<String> msgIds;
     private final List<BatchError> errors;
@@ -19,7 +20,7 @@ public final class BulkSendResult {
     private final String code;
     private final String description;
 
-    public BulkSendResult(String result, boolean bulk, int batches, int numbers, int pointsCharged,
+    public BulkSendResult(String result, boolean bulk, int batches, int numbers, double pointsCharged,
                           Double balanceAfter, List<String> msgIds, List<BatchError> errors,
                           List<InvalidEntry> invalid, String code, String description) {
         this.result = result;
@@ -39,7 +40,8 @@ public final class BulkSendResult {
     public boolean isBulk() { return bulk; }
     public int getBatches() { return batches; }
     public int getNumbers() { return numbers; }
-    public int getPointsCharged() { return pointsCharged; }
+    // 2026-12-03 21:54 +03: pointsCharged Integer->Double, keep decimal credits (#2172)
+    public double getPointsCharged() { return pointsCharged; }
     public Double getBalanceAfter() { return balanceAfter; }
     public List<String> getMsgIds() { return msgIds; }
     public List<BatchError> getErrors() { return errors; }

@@ -166,6 +166,15 @@ class ApiErrorsTest {
         }
     }
 
+    // 2026-12-03 21:54 +03: offline check that a decimal points-charged survives parse + conversion (#2172)
+    @Test
+    void pointsCharged_decimalKept() {
+        @SuppressWarnings("unchecked")
+        Map<String, Object> r = (Map<String, Object>) ApiRequest.parseJson(
+                "{\"result\":\"OK\",\"numbers\":1,\"points-charged\":1.5,\"balance-after\":10.5}");
+        assertEquals(1.5, KwtSMS.objToDouble(r.get("points-charged")));
+    }
+
     private Map<String, Object> mockError(String code, String description) {
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("result", "ERROR");

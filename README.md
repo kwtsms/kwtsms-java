@@ -114,7 +114,7 @@ Create a `.env` file or set these environment variables:
 KWTSMS_USERNAME=java_your_api_user
 KWTSMS_PASSWORD=java_your_api_pass
 KWTSMS_SENDER_ID=KWT-SMS
-KWTSMS_TEST_MODE=1
+KWTSMS_TEST_MODE=1                # 1 (or true) = test mode
 KWTSMS_LOG_FILE=kwtsms.log
 ```
 

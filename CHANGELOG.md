@@ -9,10 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Error codes ERR034, ERR035, ERR036.
+- KWTSMS_TEST_MODE also accepts true, yes and on (any case).
+
+### Changed
+- Credit values keep decimals: `SendResult.getPointsCharged()` returns `Double` (was `Integer`), `BulkSendResult.getPointsCharged()` returns `double` (was `int`).
 
 ### Fixed
-- KWTSMS_TEST_MODE=true now turns test mode on (before, only 1 did; true sent live). Also accepts yes and on, any case.
-- Decimal credit values (for example 1.5) in `points-charged` are now kept instead of truncated. `SendResult.getPointsCharged()` now returns `Double` (was `Integer`) and `BulkSendResult.getPointsCharged()` returns `double` (was `int`); update code that assigns it to an int.
+- Bug fixes.
 
 ## [0.5.0] - 2026-11-06
 

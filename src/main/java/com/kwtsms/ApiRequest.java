@@ -108,6 +108,7 @@ final class ApiRequest {
             boolean isOk = "OK".equals(result.get("result") == null ? null : result.get("result").toString());
             KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, isOk);
 
+            preferExactCredits(result); // 2026-12-09 15:35 +03: prefer *-exact credit fields (#2172)
             return result;
         } catch (SocketTimeoutException e) {
             KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, false,
@@ -119,6 +120,19 @@ final class ApiRequest {
             String msg = e.getMessage() != null ? e.getMessage() : "Unknown network error";
             KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, false, msg);
             throw new ApiException("Network error: " + msg);
+        }
+    }
+
+    /**
+     * Sets each plain credit key to its *-exact value when that is a number; the *-exact keys stay.
+     * 2026-12-09 15:35 +03: prefer *-exact credit fields (#2172)
+     */
+    static void preferExactCredits(Map<String, Object> m) {
+        for (String k : new String[] {"available", "purchased", "points-charged", "balance-after"}) {
+            Object exact = m.get(k + "-exact");
+            if (exact instanceof Number) {
+                m.put(k, exact);
+            }
         }
     }
 

@@ -50,6 +50,8 @@ public final class ApiErrors {
         m.put("ERR034", "Your IP is a banned proxy or VPN. Send from a normal connection.");
         m.put("ERR035", "Daily international SMS limit reached.");
         m.put("ERR036", "Emoji are not supported.");
+        // 2026-12-10 10:13 +03: ERR037 added (HTTPS required, live 2027-01-01), #466.
+        m.put("ERR037", "HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.");
         m.put("ERR_INVALID_INPUT", "One or more phone numbers are invalid. See details above.");
         API_ERRORS = Collections.unmodifiableMap(m);
     }

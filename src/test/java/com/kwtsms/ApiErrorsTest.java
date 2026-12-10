@@ -20,6 +20,12 @@ class ApiErrorsTest {
         assertTrue(ApiErrors.API_ERRORS.size() >= 29);
         assertNotNull(ApiErrors.API_ERRORS.get("ERR001"));
         assertNotNull(ApiErrors.API_ERRORS.get("ERR033"));
+        // 2026-12-08 14:25 +03: #2172
+        assertEquals("Your IP is a banned proxy or VPN. Send from a normal connection.", ApiErrors.API_ERRORS.get("ERR034"));
+        assertEquals("Daily international SMS limit reached.", ApiErrors.API_ERRORS.get("ERR035"));
+        assertEquals("Emoji are not supported.", ApiErrors.API_ERRORS.get("ERR036"));
+        // 2026-12-10 10:13 +03: ERR037 added, #466
+        assertTrue(ApiErrors.API_ERRORS.get("ERR037").contains("https://www.kwtsms.com/API/"));
         assertNotNull(ApiErrors.API_ERRORS.get("ERR_INVALID_INPUT"));
     }
 

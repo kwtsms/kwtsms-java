@@ -156,10 +156,20 @@ public class KwtSMS {
         String username = resolve("KWTSMS_USERNAME", "", fileVars);
         String password = resolve("KWTSMS_PASSWORD", "", fileVars);
         String senderId = resolve("KWTSMS_SENDER_ID", "KWT-SMS", fileVars);
-        boolean testMode = "1".equals(resolve("KWTSMS_TEST_MODE", "0", fileVars));
+        boolean testMode = parseTestMode(resolve("KWTSMS_TEST_MODE", "0", fileVars)); // 2026-12-08 14:25 +03: was "1".equals(...) only, so true sent live. #2172
         String logFile = resolve("KWTSMS_LOG_FILE", "kwtsms.log", fileVars);
 
         return new KwtSMS(username, password, senderId, testMode, logFile);
+    }
+
+    /**
+     * 2026-12-08 14:25 +03: KWTSMS_TEST_MODE accepts 1, true, yes, on (case-insensitive, trimmed).
+     * Why: only "1" was accepted, so KWTSMS_TEST_MODE=true sent LIVE SMS. #2172
+     */
+    static boolean parseTestMode(String value) {
+        if (value == null) return false;
+        String v = value.trim().toLowerCase(java.util.Locale.ROOT);
+        return v.equals("1") || v.equals("true") || v.equals("yes") || v.equals("on");
     }
 
     public static KwtSMS fromEnv() {

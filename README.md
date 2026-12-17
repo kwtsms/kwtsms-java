@@ -49,7 +49,7 @@ repositories {
 
 // build.gradle
 dependencies {
-    implementation 'com.github.kwtsms:kwtsms-java:0.5.0'
+    implementation 'com.github.kwtsms:kwtsms-java:0.6.0'
 }
 ```
 
@@ -63,7 +63,7 @@ repositories {
 
 // build.gradle.kts
 dependencies {
-    implementation("com.github.kwtsms:kwtsms-java:0.5.0")
+    implementation("com.github.kwtsms:kwtsms-java:0.6.0")
 }
 ```
 
@@ -80,7 +80,7 @@ dependencies {
 <dependency>
     <groupId>com.github.kwtsms</groupId>
     <artifactId>kwtsms-java</artifactId>
-    <version>0.5.0</version>
+    <version>0.6.0</version>
 </dependency>
 ```
 
@@ -133,7 +133,7 @@ personal or customer data. Pass your own product token as the sixth constructor 
 
 ```java
 KwtSMS sms = new KwtSMS("java_your_api_user", "java_your_api_pass", "MY-SENDER", false, "kwtsms.log", "my-shop/2.1.0");
-// User-Agent: my-shop/2.1.0 kwtsms-java/0.5.0
+// User-Agent: my-shop/2.1.0 kwtsms-java/0.6.0
 ```
 
 ## Credential Management

@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Zero Dependencies badge in README.
 
 ### Removed
-- Built-in CLI. Replaced by the standalone [kwtsms-cli](https://github.com/boxlinknet/kwtsms-cli).
+- Built-in CLI. Replaced by the standalone [kwtsms-cli](https://github.com/kwtsms/kwtsms-cli).
 
 ## [0.3.0] - 2026-03-06
 

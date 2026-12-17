@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.Arrays;
 import java.util.List;
 
-// 2026-11-05 09:00 +03: Kuwait numbers come from KWTSMS_TEST_NUMBER via TestNumber (skips when unset);
+// Kuwait numbers come from KWTSMS_TEST_NUMBER via TestNumber (skips when unset);
 // pass-through values use the 965XXXXXXXX placeholder; India sample changed so it no longer embeds the old Kuwait sample.
-// Why: the old hardcoded sample belongs to a real person. Task: int-testnumber
+// Why: the old hardcoded sample belongs to a real person.
 class PhoneUtilsTest {
 
     // ── normalizePhone ──

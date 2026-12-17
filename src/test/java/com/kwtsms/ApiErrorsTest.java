@@ -4,8 +4,8 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-// 2026-11-07 00:03 +03: HttpServer, OutputStream, InetSocketAddress, StandardCharsets added for the mocked
-// wrong-credentials test below (task neg-auth-tests).
+// HttpServer, OutputStream, InetSocketAddress, StandardCharsets added for the mocked
+// wrong-credentials test below.
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -20,6 +20,11 @@ class ApiErrorsTest {
         assertTrue(ApiErrors.API_ERRORS.size() >= 29);
         assertNotNull(ApiErrors.API_ERRORS.get("ERR001"));
         assertNotNull(ApiErrors.API_ERRORS.get("ERR033"));
+        assertEquals("Your IP is a banned proxy or VPN. Send from a normal connection.", ApiErrors.API_ERRORS.get("ERR034"));
+        assertEquals("Daily international SMS limit reached.", ApiErrors.API_ERRORS.get("ERR035"));
+        assertEquals("Emoji are not supported.", ApiErrors.API_ERRORS.get("ERR036"));
+        // ERR037 added
+        assertTrue(ApiErrors.API_ERRORS.get("ERR037").contains("https://www.kwtsms.com/API/"));
         assertNotNull(ApiErrors.API_ERRORS.get("ERR_INVALID_INPUT"));
     }
 
@@ -115,7 +120,7 @@ class ApiErrorsTest {
     void enrichError_err028RateLimit() {
         Map<String, Object> r = mockError("ERR028", "Rate limited");
         Map<String, Object> enriched = ApiErrors.enrichError(r);
-        // 2026-10-22 15:35 +03: ERR028 action no longer states a fixed 15 s window.
+        // ERR028 action no longer states a fixed 15 s window.
         assertTrue(enriched.get("action").toString().contains("too soon"));
     }
 
@@ -134,7 +139,7 @@ class ApiErrorsTest {
         assertEquals("Something unknown", enriched.get("description"));
     }
 
-    // 2026-11-07 00:03 +03: wrong-credential test mocked; live failed logins trip the security log (task neg-auth-tests).
+    // wrong-credential test mocked; live failed logins trip the security log.
     // Replaces IntegrationTest.verify_wrongCredentials: a local 127.0.0.1 server answers the balance call
     // with HTTP 403 + ERR003 JSON (as the live API does); same parse + enrich path verify() uses. No internet.
     @Test
@@ -166,7 +171,7 @@ class ApiErrorsTest {
         }
     }
 
-    // 2026-12-03 21:54 +03: offline check that a decimal points-charged survives parse + conversion (#2172)
+    // offline check that a decimal points-charged survives parse + conversion
     @Test
     void pointsCharged_decimalKept() {
         @SuppressWarnings("unchecked")

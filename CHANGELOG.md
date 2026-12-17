@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - KWTSMS_TEST_MODE also accepts true, yes and on (any case).
 
 ### Changed
-- Credit values keep decimals: `SendResult.getPointsCharged()` returns `Double` (was `Integer`), `BulkSendResult.getPointsCharged()` returns `double` (was `int`).
+- Breaking: credit values keep decimals: `SendResult.getPointsCharged()` returns `Double` (was `Integer`), `BulkSendResult.getPointsCharged()` returns `double` (was `int`).
 - Credit values use the exact decimal values when the API sends them.
 
 ### Fixed

@@ -21,7 +21,7 @@ public final class ApiErrors {
         m.put("ERR003", "Wrong API username or password. Check KWTSMS_USERNAME and KWTSMS_PASSWORD. These are your API credentials, not your account mobile number.");
         m.put("ERR004", "This account does not have API access. Contact kwtSMS support to enable it.");
         m.put("ERR005", "This account is blocked. Contact kwtSMS support.");
-        // 2026-11-05 09:01 +03: ERR006/ERR025 sample is now the 965XXXXXXXX placeholder, the old one belongs to a real person. Task: int-testnumber
+        // ERR006/ERR025 sample is now the 965XXXXXXXX placeholder, the old one belongs to a real person.
         m.put("ERR006", "No valid phone numbers. Make sure each number includes the country code (e.g., 965XXXXXXXX for Kuwait, not XXXXXXXX).");
         m.put("ERR007", "Too many numbers in a single request (maximum 200). Split into smaller batches.");
         m.put("ERR008", "This sender ID is banned. Use a different sender ID registered on your kwtSMS account.");
@@ -39,18 +39,18 @@ public final class ApiErrors {
         m.put("ERR025", "Invalid phone number. Make sure the number includes the country code (e.g., 965XXXXXXXX for Kuwait, not XXXXXXXX).");
         m.put("ERR026", "This country is not activated on your account. Contact kwtSMS support to enable the destination country.");
         m.put("ERR027", "HTML tags are not allowed in the message. Remove any HTML content and try again.");
-        // 2026-10-22 15:35 +03: ERR028 text corrected, protection is opt-in per account with a per-account window (10 s default), not a fixed 15 s.
+        // ERR028 text corrected, protection is opt-in per account with a per-account window (10 s default), not a fixed 15 s.
         m.put("ERR028", "Sent to the same number too soon. Duplicate SMS protection is on for this account, so the whole request was rejected and nothing was charged. Wait for the account's window (10 seconds by default) before resending.");
         m.put("ERR029", "Message ID does not exist or is incorrect.");
         m.put("ERR030", "Message is stuck in the send queue with an error. Delete it at kwtsms.com \u2192 Queue to recover credits.");
         m.put("ERR031", "Message rejected: bad language detected.");
         m.put("ERR032", "Message rejected: spam detected.");
         m.put("ERR033", "No active coverage found. Contact kwtSMS support.");
-        // 2026-12-08 14:25 +03: ERR034-ERR036 added from the API documentation (#sec-errors), #2172.
+        // ERR034-ERR036 added from the API documentation (#sec-errors).
         m.put("ERR034", "Your IP is a banned proxy or VPN. Send from a normal connection.");
         m.put("ERR035", "Daily international SMS limit reached.");
         m.put("ERR036", "Emoji are not supported.");
-        // 2026-12-10 10:13 +03: ERR037 added (HTTPS required, live 2027-01-01), #466.
+        // ERR037 added (HTTPS required).
         m.put("ERR037", "HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.");
         m.put("ERR_INVALID_INPUT", "One or more phone numbers are invalid. See details above.");
         API_ERRORS = Collections.unmodifiableMap(m);

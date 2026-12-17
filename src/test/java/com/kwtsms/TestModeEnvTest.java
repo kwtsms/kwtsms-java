@@ -1,7 +1,5 @@
 /*
  * FILE:      src/test/java/com/kwtsms/TestModeEnvTest.java
- * CREATED:   2026-12-08 14:25 +03
- * TASK:      #2172
  * WHAT:      KWTSMS_TEST_MODE parsing: 1, true, yes, on enable test mode (any case, trimmed).
  * WHY:       only "1" was accepted, so KWTSMS_TEST_MODE=true sent live SMS.
  */

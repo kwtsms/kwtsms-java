@@ -33,7 +33,7 @@ final class ApiRequest {
      * @param userAgent User-Agent header value (see KwtSMS.buildUserAgent)
      * @return parsed JSON response as a map
      * @throws ApiException on network or parsing errors
-     * 2026-11-05 14:20 +03: userAgent parameter added, sent on every call (#939).
+     * userAgent parameter added, sent on every call.
      */
     static Map<String, Object> post(String endpoint, Map<String, Object> payload, String logFile, String userAgent) {
         return post(BASE_URL, endpoint, payload, logFile, userAgent);
@@ -41,7 +41,7 @@ final class ApiRequest {
 
     /**
      * Same as {@link #post(String, Map, String, String)} against a given base URL; package-private so unit
-     * tests can point it at a local server. 2026-11-05 14:20 +03: added for the User-Agent test (#939).
+     * tests can point it at a local server. added for the User-Agent test.
      */
     @SuppressWarnings("unchecked")
     static Map<String, Object> post(String baseUrl, String endpoint, Map<String, Object> payload, String logFile,
@@ -55,7 +55,7 @@ final class ApiRequest {
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Accept", "application/json");
-            // 2026-11-05 14:20 +03: kwtsms-java/<version>, app token first when given (#939).
+            // kwtsms-java/<version>, app token first when given.
             connection.setRequestProperty("User-Agent", userAgent);
             connection.setConnectTimeout(TIMEOUT_MS);
             connection.setReadTimeout(TIMEOUT_MS);
@@ -108,7 +108,7 @@ final class ApiRequest {
             boolean isOk = "OK".equals(result.get("result") == null ? null : result.get("result").toString());
             KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, isOk);
 
-            preferExactCredits(result); // 2026-12-09 15:35 +03: prefer *-exact credit fields (#2172)
+            preferExactCredits(result); // prefer *-exact credit fields
             return result;
         } catch (SocketTimeoutException e) {
             KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, false,
@@ -125,7 +125,7 @@ final class ApiRequest {
 
     /**
      * Sets each plain credit key to its *-exact value when that is a number; the *-exact keys stay.
-     * 2026-12-09 15:35 +03: prefer *-exact credit fields (#2172)
+     * prefer *-exact credit fields
      */
     static void preferExactCredits(Map<String, Object> m) {
         for (String k : new String[] {"available", "purchased", "points-charged", "balance-after"}) {

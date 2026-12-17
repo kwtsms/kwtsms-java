@@ -19,16 +19,16 @@ import java.util.Arrays;
  * upfront. Tests run in order and track a running expected balance so every
  * send result can be verified against it without extra API calls.
  *
- * 2026-11-05 09:00 +03: every send goes only to KWTSMS_TEST_NUMBER (TestNumber helper,
+ * every send goes only to KWTSMS_TEST_NUMBER (TestNumber helper,
  * skips when unset); the 250-number generated bulk send was removed. Why: the old
- * hardcoded and generated numbers belong to real people. Task: int-testnumber
+ * hardcoded and generated numbers belong to real people.
  */
 @EnabledIfEnvironmentVariable(named = "JAVA_USERNAME", matches = ".+")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class IntegrationTest {
 
     private static KwtSMS sms;
-    // 2026-11-07 00:03 +03: badSms (wrong-credentials client) removed; live failed logins trip the security log (task neg-auth-tests).
+    // badSms (wrong-credentials client) removed; live failed logins trip the security log.
 
     /** Balance retrieved once in BeforeAll. Updated after each send. */
     private static double expectedBalance;
@@ -61,7 +61,7 @@ class IntegrationTest {
         assertNotNull(result.getBalance(), "Balance should be a number");
     }
 
-    // 2026-11-07 00:03 +03: wrong-credential test mocked; live failed logins trip the security log (task neg-auth-tests).
+    // wrong-credential test mocked; live failed logins trip the security log.
     // verify_wrongCredentials moved offline: ApiErrorsTest.wrongCredentials_err003FromServer_parsedAndEnriched.
 
     @Test @Order(3)
@@ -177,7 +177,7 @@ class IntegrationTest {
         SendResult result = sms.send(TestNumber.get(),"Java integration test");
 
         assertEquals("OK", result.getResult());
-        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+        assertEquals(1.0, result.getPointsCharged(), // Double now, no int cast
                  "1 number = 1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
@@ -193,7 +193,7 @@ class IntegrationTest {
 
         assertEquals("OK", result.getResult());
         assertEquals(2, result.getInvalid().size(), "2 invalid entries");
-        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+        assertEquals(1.0, result.getPointsCharged(), // Double now, no int cast
                  "1 valid = 1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
@@ -208,7 +208,7 @@ class IntegrationTest {
         SendResult result = sms.send(TestNumber.variant("plus"),"Test plus prefix");
 
         assertEquals("OK", result.getResult());
-        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+        assertEquals(1.0, result.getPointsCharged(), // Double now, no int cast
                  "1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
@@ -223,7 +223,7 @@ class IntegrationTest {
         SendResult result = sms.send(TestNumber.variant("00"),"Test 00 prefix");
 
         assertEquals("OK", result.getResult());
-        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+        assertEquals(1.0, result.getPointsCharged(), // Double now, no int cast
                  "1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
@@ -239,7 +239,7 @@ class IntegrationTest {
         SendResult result = sms.send(TestNumber.variant("arabic"), "Test Arabic digits");
 
         assertEquals("OK", result.getResult());
-        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+        assertEquals(1.0, result.getPointsCharged(), // Double now, no int cast
                  "1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
@@ -255,7 +255,7 @@ class IntegrationTest {
 
         assertEquals("OK", result.getResult());
         assertEquals(1, (int) result.getNumbers(), "Deduplicated to 1 number");
-        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+        assertEquals(1.0, result.getPointsCharged(), // Double now, no int cast
                  "1 credit (deduped)");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,
@@ -271,7 +271,7 @@ class IntegrationTest {
 
         // API accepts unknown sender IDs (falls back to default): consumes 1 credit
         assertEquals("OK", result.getResult());
-        assertEquals(1.0, result.getPointsCharged(), // 2026-12-03 21:54 +03: Double now, no int cast (#2172)
+        assertEquals(1.0, result.getPointsCharged(), // Double now, no int cast
                  "1 credit");
         expectedBalance -= 1;
         assertEquals(expectedBalance, result.getBalanceAfter(), 0.01,

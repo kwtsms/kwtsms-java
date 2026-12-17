@@ -19,7 +19,7 @@ repositories {
 
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
-    // 2026-11-07 03:01 +03: Gradle 9 no longer adds the JUnit Platform launcher itself; without it the test task fails. Task dep-gradle9.
+    // Gradle 9 no longer adds the JUnit Platform launcher itself; without it the test task fails.
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -34,8 +34,8 @@ tasks.named('test') {
     }
 }
 
-// 2026-11-05 14:21 +03: write the project version into version.properties for KwtSMS.VERSION,
-// which is sent in the User-Agent (one version source, #939).
+// write the project version into version.properties for KwtSMS.VERSION,
+// which is sent in the User-Agent (one version source).
 processResources {
     inputs.property 'version', project.version
     filesMatching('com/kwtsms/version.properties') {
@@ -74,7 +74,7 @@ publishing {
                 developers {
                     developer {
                         id = 'boxlinknet'
-                        // 2026-11-05 12:08 +03: author name Boxlink -> kwtSMS, owner decision 2026-11-05 00:34, int-license
+                        // author name Boxlink -> kwtSMS
                         name = 'kwtSMS'
                         url = 'https://www.kwtsms.com'
                     }

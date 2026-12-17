@@ -10,7 +10,7 @@ public final class SendResult {
     private final String result;
     private final String msgId;
     private final Integer numbers;
-    // 2026-12-03 21:54 +03: pointsCharged Integer->Double, keep decimal credits (#2172)
+    // pointsCharged Integer->Double, keep decimal credits
     private final Double pointsCharged;
     private final Double balanceAfter;
     private final Long unixTimestamp;
@@ -37,7 +37,7 @@ public final class SendResult {
     public String getResult() { return result; }
     public String getMsgId() { return msgId; }
     public Integer getNumbers() { return numbers; }
-    // 2026-12-03 21:54 +03: pointsCharged Integer->Double, keep decimal credits (#2172)
+    // pointsCharged Integer->Double, keep decimal credits
     public Double getPointsCharged() { return pointsCharged; }
     public Double getBalanceAfter() { return balanceAfter; }
     public Long getUnixTimestamp() { return unixTimestamp; }

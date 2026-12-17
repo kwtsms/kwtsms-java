@@ -1,7 +1,5 @@
 /*
  * FILE:      src/test/java/com/kwtsms/ExactCreditsTest.java
- * CREATED:   2026-12-09 15:35 +03
- * TASK:      #2172
  * WHAT:      *-exact credit fields: the plain key takes the exact value; answers without them are unchanged.
  * WHY:       accounts with a credit factor above 1.00 get rounded plain fields plus decimal *-exact fields.
  */
@@ -37,7 +35,7 @@ class ExactCreditsTest {
         }
     }
 
-    // 2026-12-09 15:35 +03: prefer *-exact credit fields (#2172)
+    // prefer *-exact credit fields
     @Test
     void balance_exactWins() throws Exception {
         Map<String, Object> r = call("balance",
@@ -47,7 +45,7 @@ class ExactCreditsTest {
         assertEquals(44.5, KwtSMS.objToDouble(r.get("available-exact")));
     }
 
-    // 2026-12-09 15:35 +03: prefer *-exact credit fields (#2172)
+    // prefer *-exact credit fields
     @Test
     void send_exactWins() throws Exception {
         Map<String, Object> r = call("send",
@@ -58,7 +56,7 @@ class ExactCreditsTest {
         assertEquals(2.5, KwtSMS.objToDouble(r.get("points-charged-exact")));
     }
 
-    // 2026-12-09 15:35 +03: prefer *-exact credit fields (#2172)
+    // prefer *-exact credit fields
     @Test
     void noExactKeys_unchanged() throws Exception {
         Map<String, Object> r = call("send",

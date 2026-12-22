@@ -18,6 +18,7 @@ public final class SendResult {
     private final String description;
     private final String action;
     private final List<InvalidEntry> invalid;
+    private final boolean alreadySent;
 
     public SendResult(String result, String msgId, Integer numbers, Double pointsCharged,
                       Double balanceAfter, Long unixTimestamp, String code, String description,
@@ -32,7 +33,30 @@ public final class SendResult {
         this.description = description;
         this.action = action;
         this.invalid = invalid == null ? Collections.emptyList() : Collections.unmodifiableList(invalid);
+        this.alreadySent = false;
     }
+
+    private SendResult(SendResult first, List<InvalidEntry> invalid) {
+        this.result = first.result;
+        this.msgId = first.msgId;
+        this.numbers = first.numbers;
+        this.pointsCharged = first.pointsCharged;
+        this.balanceAfter = first.balanceAfter;
+        this.unixTimestamp = first.unixTimestamp;
+        this.code = first.code;
+        this.description = first.description;
+        this.action = first.action;
+        this.invalid = invalid == null ? Collections.emptyList() : Collections.unmodifiableList(invalid);
+        this.alreadySent = "OK".equals(first.result);
+    }
+
+    /** The first result again, for a repeated client reference. */
+    SendResult repeated(List<InvalidEntry> currentInvalid) {
+        return new SendResult(this, currentInvalid);
+    }
+
+    /** True when this OK is the stored result of an earlier send with the same clientRef; nothing was sent. */
+    public boolean isAlreadySent() { return alreadySent; }
 
     public String getResult() { return result; }
     public String getMsgId() { return msgId; }

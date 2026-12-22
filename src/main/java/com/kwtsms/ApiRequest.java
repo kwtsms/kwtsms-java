@@ -20,8 +20,8 @@ final class ApiRequest {
 
     private ApiRequest() {}
 
-    private static final String BASE_URL = "https://www.kwtsms.com/API";
-    private static final int TIMEOUT_MS = 15_000;
+    static final String BASE_URL = "https://www.kwtsms.com/API";
+    static final int TIMEOUT_MS = 15_000;
     private static final int MAX_RESPONSE_SIZE = 1_048_576; // 1 MB
 
     /**
@@ -43,12 +43,21 @@ final class ApiRequest {
      * Same as {@link #post(String, Map, String, String)} against a given base URL; package-private so unit
      * tests can point it at a local server. added for the User-Agent test.
      */
-    @SuppressWarnings("unchecked")
     static Map<String, Object> post(String baseUrl, String endpoint, Map<String, Object> payload, String logFile,
                                     String userAgent) {
+        return post(baseUrl, endpoint, payload, logFile, userAgent, TIMEOUT_MS);
+    }
+
+    /** Timeout is a parameter so tests need not wait the full default. */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> post(String baseUrl, String endpoint, Map<String, Object> payload, String logFile,
+                                    String userAgent, int timeoutMs) {
         String url = baseUrl + "/" + endpoint + "/";
         String jsonBody = toJson(payload);
         String responseBody = "";
+        boolean isSend = "send".equals(endpoint);
+        // Once connected, a failed send may already be at the server.
+        boolean mayHaveSent = false;
 
         try {
             HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
@@ -57,14 +66,23 @@ final class ApiRequest {
             connection.setRequestProperty("Accept", "application/json");
             // kwtsms-java/<version>, app token first when given.
             connection.setRequestProperty("User-Agent", userAgent);
-            connection.setConnectTimeout(TIMEOUT_MS);
-            connection.setReadTimeout(TIMEOUT_MS);
+            connection.setConnectTimeout(timeoutMs);
+            connection.setReadTimeout(timeoutMs);
             connection.setInstanceFollowRedirects(false);
             connection.setDoOutput(true);
 
+            byte[] bodyBytes = jsonBody.getBytes(StandardCharsets.UTF_8);
+            if (isSend) {
+                // Streaming mode stops the JDK from silently sending a POST a second time.
+                connection.setFixedLengthStreamingMode(bodyBytes.length);
+            }
+            // DNS, refused, connect timeout and TLS failures surface here, before anything is written.
+            connection.connect();
+            mayHaveSent = isSend;
+
             // Write request body
             try (OutputStream os = connection.getOutputStream()) {
-                os.write(jsonBody.getBytes(StandardCharsets.UTF_8));
+                os.write(bodyBytes);
                 os.flush();
             }
 
@@ -74,7 +92,11 @@ final class ApiRequest {
                 stream = connection.getInputStream();
             } catch (Exception e) {
                 stream = connection.getErrorStream();
+                if (stream == null && isSend) {
+                    throw e;
+                }
             }
+            int status = isSend ? connection.getResponseCode() : 0;
 
             if (stream != null) {
                 try (BufferedReader reader = new BufferedReader(
@@ -84,7 +106,7 @@ final class ApiRequest {
                     int charsRead;
                     while ((charsRead = reader.read(buf)) != -1) {
                         if (sb.length() + charsRead > MAX_RESPONSE_SIZE) {
-                            throw new ApiException("Response too large (>" + MAX_RESPONSE_SIZE + " bytes)");
+                            throw failure(mayHaveSent, "Response too large (>" + MAX_RESPONSE_SIZE + " bytes)");
                         }
                         sb.append(buf, 0, charsRead);
                     }
@@ -96,15 +118,20 @@ final class ApiRequest {
 
             if (responseBody.isEmpty()) {
                 KwtSMSLogger.writeLog(logFile, endpoint, payload, "", false, "Empty response");
-                throw new ApiException("Empty response from API");
+                throw failure(mayHaveSent, "Empty response from API");
             }
 
             Object parsed = parseJson(responseBody.trim());
             if (!(parsed instanceof Map)) {
-                throw new ApiException("Invalid JSON response");
+                throw failure(mayHaveSent, "Invalid JSON response");
             }
 
             Map<String, Object> result = (Map<String, Object>) parsed;
+            if (isSend && !isClearAnswer(result, status)) {
+                String msg = status >= 500 ? "HTTP " + status + " from API" : "Reply without a result";
+                KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, false, msg);
+                throw failure(mayHaveSent, msg);
+            }
             boolean isOk = "OK".equals(result.get("result") == null ? null : result.get("result").toString());
             KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, isOk);
 
@@ -112,15 +139,28 @@ final class ApiRequest {
             return result;
         } catch (SocketTimeoutException e) {
             KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, false,
-                    "Request timed out after " + TIMEOUT_MS + "ms");
-            throw new ApiException("Request timed out after " + TIMEOUT_MS + "ms");
+                    "Request timed out after " + timeoutMs + "ms");
+            throw failure(mayHaveSent, "Request timed out after " + timeoutMs + "ms");
         } catch (ApiException e) {
             throw e;
         } catch (Exception e) {
             String msg = e.getMessage() != null ? e.getMessage() : "Unknown network error";
             KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, false, msg);
-            throw new ApiException("Network error: " + msg);
+            throw failure(mayHaveSent, "Network error: " + msg);
         }
+    }
+
+    private static ApiException failure(boolean mayHaveSent, String message) {
+        return mayHaveSent ? new UnknownOutcomeException(message) : new ApiException(message);
+    }
+
+    /** An ERR code is final at any status; OK or ERROR only below HTTP 500. */
+    private static boolean isClearAnswer(Map<String, Object> reply, int status) {
+        String result = String.valueOf(reply.get("result"));
+        if (!"OK".equals(result) && String.valueOf(reply.get("code")).startsWith("ERR")) {
+            return true;
+        }
+        return status < 500 && ("OK".equals(result) || "ERROR".equals(result));
     }
 
     /**
@@ -408,6 +448,13 @@ final class ApiRequest {
  */
 class ApiException extends RuntimeException {
     ApiException(String message) {
+        super(message);
+    }
+}
+
+/** A send failed after the request may have reached kwtSMS; it may have been accepted. */
+class UnknownOutcomeException extends ApiException {
+    UnknownOutcomeException(String message) {
         super(message);
     }
 }

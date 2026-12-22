@@ -11,6 +11,10 @@ public final class ApiErrors {
 
     private ApiErrors() {}
 
+    /** Action text for the UNKNOWN_OUTCOME code, which the client sets when a send got no clear answer. */
+    public static final String UNKNOWN_OUTCOME_ACTION = "The message may have been accepted. Check the "
+            + "Sending Queue or message reports in your kwtSMS account before you send it again.";
+
     /** Read-only map of all kwtSMS error codes to action messages. */
     public static final Map<String, String> API_ERRORS;
 

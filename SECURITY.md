@@ -20,8 +20,8 @@ We will acknowledge receipt within 48 hours and provide an update within 7 days.
 
 | Version | Supported |
 |---------|-----------|
-| 0.6.x   | Yes       |
-| < 0.6   | No        |
+| 0.7.x   | Yes       |
+| < 0.7   | No        |
 
 ## Security Best Practices
 

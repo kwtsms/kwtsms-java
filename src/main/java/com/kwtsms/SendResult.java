@@ -19,10 +19,19 @@ public final class SendResult {
     private final String action;
     private final List<InvalidEntry> invalid;
     private final boolean alreadySent;
+    private final List<BatchError> errors;
 
     public SendResult(String result, String msgId, Integer numbers, Double pointsCharged,
                       Double balanceAfter, Long unixTimestamp, String code, String description,
                       String action, List<InvalidEntry> invalid) {
+        this(result, msgId, numbers, pointsCharged, balanceAfter, unixTimestamp, code, description,
+                action, invalid, null);
+    }
+
+    public SendResult(String result, String msgId, Integer numbers, Double pointsCharged,
+                      Double balanceAfter, Long unixTimestamp, String code, String description,
+                      String action, List<InvalidEntry> invalid, List<BatchError> errors) {
+        this.errors = errors == null ? Collections.emptyList() : Collections.unmodifiableList(errors);
         this.result = result;
         this.msgId = msgId;
         this.numbers = numbers;
@@ -48,7 +57,11 @@ public final class SendResult {
         this.action = first.action;
         this.invalid = invalid == null ? Collections.emptyList() : Collections.unmodifiableList(invalid);
         this.alreadySent = "OK".equals(first.result);
+        this.errors = first.errors;
     }
+
+    /** Failed batches of a send to more than 200 numbers (batch 1 is the first 200); empty otherwise. */
+    public List<BatchError> getErrors() { return errors; }
 
     /** The first result again, for a repeated client reference. */
     SendResult repeated(List<InvalidEntry> currentInvalid) {

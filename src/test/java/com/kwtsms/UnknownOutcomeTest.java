@@ -253,7 +253,29 @@ class UnknownOutcomeTest {
         assertEquals(1, ApiRequest.post(base, "balance", new LinkedHashMap<>(), "", "t").get("foo"));
     }
 
+    @Test
+    void unreadableReplyNamesTheHttpStatus() throws Exception {
+        KwtSMS sms = client(serve((n, s) -> http(502, n == 1 ? "<html>Bad Gateway</html>" : "")));
+        for (int i = 0; i < 2; i++) {
+            SendResult r = sms.send(PHONE, "Hello");
+            assertUnknown(r);
+            assertEquals("kwtSMS gave an answer that could not be read (HTTP 502)", r.getDescription());
+        }
+        assertEquals(2, requests.size());
+    }
+
     // ── bulk ──
+
+    @Test
+    void sendOfManyNumbersListsTheFailedBatches() throws Exception {
+        KwtSMS sms = client(serve((n, s) -> n == 2 ? null : http(200, OK)));
+        SendResult r = sms.send(numbers(450), "Hello", null);
+        assertEquals("PARTIAL", r.getResult());
+        assertEquals(1, r.getErrors().size());
+        assertEquals(2, r.getErrors().get(0).getBatch());
+        assertEquals("UNKNOWN_OUTCOME", r.getErrors().get(0).getCode());
+        assertNotNull(r.getErrors().get(0).getDescription());
+    }
 
     private static List<String> numbers(int count) {
         List<String> list = new ArrayList<>();

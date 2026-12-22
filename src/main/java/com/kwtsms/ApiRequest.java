@@ -90,13 +90,16 @@ final class ApiRequest {
             java.io.InputStream stream;
             try {
                 stream = connection.getInputStream();
+            } catch (SocketTimeoutException e) {
+                throw e;
             } catch (Exception e) {
                 stream = connection.getErrorStream();
-                if (stream == null && isSend) {
+                // An error status with no body is an answer; no status at all is a broken connection.
+                if (stream == null && isSend && connection.getResponseCode() < 400) {
                     throw e;
                 }
             }
-            int status = isSend ? connection.getResponseCode() : 0;
+            int status = connection.getResponseCode();
 
             if (stream != null) {
                 try (BufferedReader reader = new BufferedReader(
@@ -118,12 +121,18 @@ final class ApiRequest {
 
             if (responseBody.isEmpty()) {
                 KwtSMSLogger.writeLog(logFile, endpoint, payload, "", false, "Empty response");
-                throw failure(mayHaveSent, "Empty response from API");
+                throw failure(mayHaveSent, unreadable(status));
             }
 
-            Object parsed = parseJson(responseBody.trim());
+            Object parsed;
+            try {
+                parsed = parseJson(responseBody.trim());
+            } catch (RuntimeException e) {
+                parsed = null;
+            }
             if (!(parsed instanceof Map)) {
-                throw failure(mayHaveSent, "Invalid JSON response");
+                KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, false, unreadable(status));
+                throw failure(mayHaveSent, unreadable(status));
             }
 
             Map<String, Object> result = (Map<String, Object>) parsed;
@@ -148,6 +157,10 @@ final class ApiRequest {
             KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, false, msg);
             throw failure(mayHaveSent, "Network error: " + msg);
         }
+    }
+
+    private static String unreadable(int status) {
+        return "kwtSMS gave an answer that could not be read (HTTP " + status + ")";
     }
 
     private static ApiException failure(boolean mayHaveSent, String message) {

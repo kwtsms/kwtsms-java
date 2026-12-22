@@ -402,7 +402,7 @@ public class KwtSMS {
                     bulkResult.getMsgIds().isEmpty() ? null : bulkResult.getMsgIds().get(0),
                     bulkResult.getNumbers(), bulkResult.getPointsCharged(),
                     bulkResult.getBalanceAfter(), null,
-                    code, description, action, bulkResult.getInvalid());
+                    code, description, action, bulkResult.getInvalid(), bulkResult.getErrors());
         }
 
         // Single batch send

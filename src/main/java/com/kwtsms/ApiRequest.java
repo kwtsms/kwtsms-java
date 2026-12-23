@@ -168,14 +168,16 @@ final class ApiRequest {
         return mayHaveSent ? new UnknownOutcomeException(message) : new ApiException(message);
     }
 
-    /** An ERR code is final at any status; OK or ERROR only below HTTP 500 and not on a redirect. */
+    /** A redirect or a null result says nothing. An ERR code is final; OK or ERROR only below HTTP 500. */
     private static boolean isClearAnswer(Map<String, Object> reply, int status) {
+        if ((status >= 300 && status < 400) || (reply.containsKey("result") && reply.get("result") == null)) {
+            return false;
+        }
         String result = String.valueOf(reply.get("result"));
         if (!"OK".equals(result) && String.valueOf(reply.get("code")).startsWith("ERR")) {
             return true;
         }
-        boolean redirect = status >= 300 && status < 400;
-        return !redirect && status < 500 && ("OK".equals(result) || "ERROR".equals(result));
+        return status < 500 && ("OK".equals(result) || "ERROR".equals(result));
     }
 
     /**

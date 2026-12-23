@@ -466,4 +466,24 @@ class UnknownOutcomeTest {
         assertFalse(sms.send(PHONE, "Hello", null, "r0").isAlreadySent());
         assertEquals(1002, requests.size());
     }
+
+    @Test
+    void repliesThatAreNoVerdict() throws Exception {
+        requests.clear();
+        assertUnknownAfterOneRequest((n, s) -> http(300, "{\"result\":\"ERROR\",\"code\":\"ERR010\",\"description\":\"x\"}"));
+        requests.clear();
+        assertUnknownAfterOneRequest((n, s) -> http(307, "{\"result\":\"ERROR\",\"code\":\"ERR010\",\"description\":\"x\"}"));
+        requests.clear();
+        assertUnknownAfterOneRequest((n, s) -> http(307, "{\"result\":\"OK\",\"msg-id\":\"m1\",\"numbers\":1,\"points-charged\":1,\"balance-after\":9}"));
+        requests.clear();
+        assertUnknownAfterOneRequest((n, s) -> http(200, "{\"result\":null,\"code\":\"ERR010\"}"));
+        requests.clear();
+        assertUnknownAfterOneRequest((n, s) -> http(500, "{\"result\":null,\"code\":\"ERR010\"}"));
+        requests.clear();
+        assertUnknownAfterOneRequest((n, s) -> http(200, "{\"result\":null}"));
+        requests.clear();
+        assertUnknownAfterOneRequest((n, s) -> http(500, "{\"result\":\"OK\",\"msg-id\":\"m1\",\"numbers\":1,\"points-charged\":1,\"balance-after\":9}"));
+        requests.clear();
+        assertUnknownAfterOneRequest((n, s) -> http(503, "{\"result\":\"ERROR\",\"code\":\"X1\"}"));
+    }
 }

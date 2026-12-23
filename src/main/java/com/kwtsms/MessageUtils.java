@@ -118,10 +118,33 @@ public final class MessageUtils {
         return cp >= 0x0080 && cp <= 0x009F;
     }
 
+    /**
+     * Removes HTML tags in one pass.
+     * "&lt;" opens a tag before a letter, "/" + letter, "!" or "?", so "1 &lt; 2" is kept.
+     * Checked at every "&gt;" on the text kept so far, so removing one tag cannot leave another.
+     */
     private static String stripHtmlTags(String text) {
-        // A tag is "<" before a letter, "/" + letter, "!" or "?", so "1 < 2" is kept.
-        // No tag can start after the last ">" (keeps the search linear).
-        int end = text.lastIndexOf('>') + 1;
-        return text.substring(0, end).replaceAll("<(?=[A-Za-z!?]|/[A-Za-z])[^>]*>", "") + text.substring(end);
+        StringBuilder out = new StringBuilder(text.length());
+        int start = -1; // position in out of the first open tag
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '>' && start >= 0) {
+                out.setLength(start);
+                start = -1;
+                continue;
+            }
+            out.append(c);
+            int n = out.length();
+            if (start >= 0 || n < 2) {
+                continue;
+            }
+            boolean letter = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+            if ((letter || c == '!' || c == '?') && out.charAt(n - 2) == '<') {
+                start = n - 2;
+            } else if (letter && n > 2 && out.charAt(n - 2) == '/' && out.charAt(n - 3) == '<') {
+                start = n - 3;
+            }
+        }
+        return out.toString();
     }
 }

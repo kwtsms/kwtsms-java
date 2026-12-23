@@ -344,6 +344,12 @@ public final class PhoneUtils {
         return new ValidationResult(true, null, normalized);
     }
 
+    /** A decimal digit that is not ASCII, Arabic-Indic or Persian. */
+    private static boolean isUnsupportedDigit(int cp) {
+        return Character.getType(cp) == Character.DECIMAL_DIGIT_NUMBER
+                && !(cp <= '9' || (cp >= 0x0660 && cp <= 0x0669) || (cp >= 0x06F0 && cp <= 0x06F9));
+    }
+
     /**
      * Validate a phone number input before sending to the API.
      *
@@ -360,6 +366,11 @@ public final class PhoneUtils {
 
         if (trimmed.contains("@")) {
             return new ValidationResult(false, "'" + trimmed + "' is an email address, not a phone number", "");
+        }
+
+        // Dropping a digit of another script would change the number, so refuse it
+        if (trimmed.codePoints().anyMatch(PhoneUtils::isUnsupportedDigit)) {
+            return new ValidationResult(false, "'" + trimmed + "' contains digits that are not supported. Use 0-9 or Arabic digits", "");
         }
 
         String normalized = normalizePhone(trimmed);

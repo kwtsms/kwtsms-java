@@ -2,9 +2,13 @@ package com.kwtsms;
 
 import java.io.IOException; // version resource
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,8 +63,17 @@ public class KwtSMS {
     private static final int CLIENT_REF_MAX_ENTRIES = 1000;
     private static final String UNKNOWN_OUTCOME = "UNKNOWN_OUTCOME";
 
-    // Client reference to its finished result; a null value means the send is still running.
-    private final Map<String, SendResult> clientRefs = new LinkedHashMap<>();
+    private final Map<String, ClientRef> clientRefs = new LinkedHashMap<>();
+
+    /** What a reference was used for and what came of it. */
+    private static final class ClientRef {
+        private final byte[] hash;
+        private SendResult result; // null while the send is still running
+
+        private ClientRef(byte[] hash) {
+            this.hash = hash;
+        }
+    }
 
     // Package-private so tests can point the client at a local server.
     String baseUrl = ApiRequest.BASE_URL;
@@ -409,11 +422,37 @@ public class KwtSMS {
         return sendSingleBatch(deduplicated, cleanedMessage, sender, invalidEntries);
     }
 
+    /** SHA-256 of one send. The order of the numbers does not matter; they are already unique. */
+    private byte[] contentHash(List<String> phones, String cleanedMessage, String sender) {
+        List<String> sorted = new ArrayList<>(phones);
+        Collections.sort(sorted);
+        Map<String, Object> content = new LinkedHashMap<>();
+        content.put("mobile", sorted);
+        content.put("message", cleanedMessage);
+        content.put("sender", sender != null ? sender : senderId);
+        content.put("test", testMode);
+        try {
+            // JSON keeps the fields apart.
+            return MessageDigest.getInstance("SHA-256")
+                    .digest(ApiRequest.toJson(content).getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is not available", e);
+        }
+    }
+
     private SendResult sendWithClientRef(String clientRef, List<String> phones, String cleanedMessage,
                                          String sender, List<InvalidEntry> invalidEntries) {
+        byte[] hash = contentHash(phones, cleanedMessage, sender);
         synchronized (clientRefs) {
-            if (clientRefs.containsKey(clientRef)) {
-                SendResult first = clientRefs.get(clientRef);
+            ClientRef entry = clientRefs.get(clientRef);
+            if (entry != null) {
+                if (!Arrays.equals(entry.hash, hash)) {
+                    return new SendResult("ERROR", null, null, null, null, null, "REFERENCE_REUSED",
+                            "This client reference was already used for a different message.",
+                            "Use a new reference for each new message.",
+                            invalidEntries);
+                }
+                SendResult first = entry.result;
                 if (first == null) {
                     return new SendResult("ERROR", null, null, null, null, null, "SEND_IN_PROGRESS",
                             "A send with this clientRef is still running. Nothing was sent.",
@@ -422,9 +461,13 @@ public class KwtSMS {
                 }
                 return first.repeated(invalidEntries);
             }
-            clientRefs.put(clientRef, null);
-            while (clientRefs.size() > CLIENT_REF_MAX_ENTRIES) {
-                clientRefs.remove(clientRefs.keySet().iterator().next());
+            clientRefs.put(clientRef, new ClientRef(hash));
+            // Drop the oldest finished ones; a running send keeps its reference.
+            Iterator<ClientRef> oldest = clientRefs.values().iterator();
+            while (clientRefs.size() > CLIENT_REF_MAX_ENTRIES && oldest.hasNext()) {
+                if (oldest.next().result != null) {
+                    oldest.remove();
+                }
             }
         }
 
@@ -436,9 +479,8 @@ public class KwtSMS {
             synchronized (clientRefs) {
                 if (result != null
                         && ("OK".equals(result.getResult()) || UNKNOWN_OUTCOME.equals(result.getCode()))) {
-                    if (clientRefs.containsKey(clientRef)) {
-                        clientRefs.put(clientRef, result);
-                    }
+                    // Still there: a running reference is never dropped.
+                    clientRefs.get(clientRef).result = result;
                 } else {
                     clientRefs.remove(clientRef);
                 }

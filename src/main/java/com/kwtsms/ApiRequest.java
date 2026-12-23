@@ -137,7 +137,8 @@ final class ApiRequest {
 
             Map<String, Object> result = (Map<String, Object>) parsed;
             if (isSend && !isClearAnswer(result, status)) {
-                String msg = status >= 500 ? "HTTP " + status + " from API" : "Reply without a result";
+                String msg = status >= 300 && (status < 400 || status >= 500)
+                        ? "HTTP " + status + " from API" : "Reply without a result";
                 KwtSMSLogger.writeLog(logFile, endpoint, payload, responseBody, false, msg);
                 throw failure(mayHaveSent, msg);
             }
@@ -167,13 +168,14 @@ final class ApiRequest {
         return mayHaveSent ? new UnknownOutcomeException(message) : new ApiException(message);
     }
 
-    /** An ERR code is final at any status; OK or ERROR only below HTTP 500. */
+    /** An ERR code is final at any status; OK or ERROR only below HTTP 500 and not on a redirect. */
     private static boolean isClearAnswer(Map<String, Object> reply, int status) {
         String result = String.valueOf(reply.get("result"));
         if (!"OK".equals(result) && String.valueOf(reply.get("code")).startsWith("ERR")) {
             return true;
         }
-        return status < 500 && ("OK".equals(result) || "ERROR".equals(result));
+        boolean redirect = status >= 300 && status < 400;
+        return !redirect && status < 500 && ("OK".equals(result) || "ERROR".equals(result));
     }
 
     /**

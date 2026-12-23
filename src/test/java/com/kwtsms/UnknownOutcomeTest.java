@@ -318,6 +318,75 @@ class UnknownOutcomeTest {
         assertEquals(3, requests.size());
     }
 
+    // ── redirect and reused reference ──
+
+    @Test
+    void redirectIsAnUnknownOutcomeAndIsNotFollowed() throws Exception {
+        String redirect = http(307, OK).replace("Connection: close", "Location: /again\r\nConnection: close");
+        assertUnknownAfterOneRequest((n, s) -> redirect);
+    }
+
+    private static void assertReused(SendResult r) {
+        assertEquals("REFERENCE_REUSED", r.getCode());
+        assertEquals("This client reference was already used for a different message.", r.getDescription());
+        assertEquals("Use a new reference for each new message.", r.getAction());
+    }
+
+    @Test
+    void finishedReferenceWithOtherContentIsRefused() throws Exception {
+        KwtSMS sms = client(serve((n, s) -> n == 1 ? http(200, OK) : null));
+        assertEquals("OK", sms.send(PHONE, "Hello", null, "a").getResult());
+        assertReused(sms.send(PHONE, "Another code", null, "a"));
+        assertReused(sms.send("96550000002", "Hello", null, "a"));
+        assertReused(sms.send(PHONE, "Hello", "OTHER", "a"));
+        // The refusals left the first result in place.
+        assertTrue(sms.send(PHONE, "Hello", null, "a").isAlreadySent());
+        assertEquals(1, requests.size());
+
+        // The same holds for a reference with an unknown outcome.
+        assertUnknown(sms.send(PHONE, "Hello", null, "b"));
+        assertReused(sms.send(PHONE, "Another code", null, "b"));
+        assertEquals(2, requests.size());
+    }
+
+    @Test
+    void numberOrderAndDuplicatesAreTheSameContent() throws Exception {
+        KwtSMS sms = client(serve((n, s) -> http(200, OK)));
+        sms.send(PHONE + ",96550000002", "Hello", null, "a");
+        assertTrue(sms.send("96550000002,+" + PHONE + ",96550000002", "Hello", null, "a").isAlreadySent());
+        assertReused(sms.send(PHONE, "Hello", null, "a"));
+        assertEquals(1, requests.size());
+    }
+
+    @Test
+    void runningReferenceIsComparedAndNeverDropped() throws Exception {
+        CountDownLatch arrived = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        KwtSMS sms = client(serve((n, s) -> {
+            if (n == 1) {
+                arrived.countDown();
+                release.await(120, TimeUnit.SECONDS);
+            }
+            return http(200, OK);
+        }));
+        sms.timeoutMs = 120_000;
+        AtomicReference<SendResult> first = new AtomicReference<>();
+        Thread thread = new Thread(() -> first.set(sms.send(PHONE, "Hello", null, "a")));
+        thread.start();
+        assertTrue(arrived.await(10, TimeUnit.SECONDS));
+        try {
+            assertReused(sms.send(PHONE, "Another code", null, "a"));
+            for (int i = 0; i < 1000; i++) sms.send(PHONE, "Hello", null, String.valueOf(i));
+            assertEquals("SEND_IN_PROGRESS", sms.send(PHONE, "Hello", null, "a").getCode());
+            // The oldest finished reference made room instead.
+            assertFalse(sms.send(PHONE, "Hello", null, "0").isAlreadySent());
+        } finally {
+            release.countDown();
+            thread.join(10_000);
+        }
+        assertEquals("OK", first.get().getResult());
+    }
+
     // ── client reference ──
 
     @Test

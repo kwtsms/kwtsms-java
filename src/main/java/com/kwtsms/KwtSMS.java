@@ -84,7 +84,7 @@ public class KwtSMS {
         this.password = password != null ? password : "";
         this.senderId = senderId != null ? senderId : "KWT-SMS";
         this.testMode = testMode;
-        this.logFile = logFile != null ? logFile : "kwtsms.log";
+        this.logFile = logFile != null ? logFile : "";
         this.userAgent = buildUserAgent(appName);
     }
 
@@ -130,15 +130,15 @@ public class KwtSMS {
     }
 
     public KwtSMS(String username, String password, String senderId, boolean testMode) {
-        this(username, password, senderId, testMode, "kwtsms.log");
+        this(username, password, senderId, testMode, "");
     }
 
     public KwtSMS(String username, String password, String senderId) {
-        this(username, password, senderId, false, "kwtsms.log");
+        this(username, password, senderId, false, "");
     }
 
     public KwtSMS(String username, String password) {
-        this(username, password, "KWT-SMS", false, "kwtsms.log");
+        this(username, password, "KWT-SMS", false, "");
     }
 
     /**
@@ -157,7 +157,7 @@ public class KwtSMS {
         String password = resolve("KWTSMS_PASSWORD", "", fileVars);
         String senderId = resolve("KWTSMS_SENDER_ID", "KWT-SMS", fileVars);
         boolean testMode = parseTestMode(resolve("KWTSMS_TEST_MODE", "0", fileVars)); // was "1".equals(...) only, so true sent live
-        String logFile = resolve("KWTSMS_LOG_FILE", "kwtsms.log", fileVars);
+        String logFile = resolve("KWTSMS_LOG_FILE", "", fileVars);
 
         return new KwtSMS(username, password, senderId, testMode, logFile);
     }

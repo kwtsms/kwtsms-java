@@ -49,7 +49,7 @@ repositories {
 
 // build.gradle
 dependencies {
-    implementation 'com.github.kwtsms:kwtsms-java:0.6.0'
+    implementation 'com.github.kwtsms:kwtsms-java:0.6.1'
 }
 ```
 
@@ -63,7 +63,7 @@ repositories {
 
 // build.gradle.kts
 dependencies {
-    implementation("com.github.kwtsms:kwtsms-java:0.6.0")
+    implementation("com.github.kwtsms:kwtsms-java:0.6.1")
 }
 ```
 
@@ -80,7 +80,7 @@ dependencies {
 <dependency>
     <groupId>com.github.kwtsms</groupId>
     <artifactId>kwtsms-java</artifactId>
-    <version>0.6.0</version>
+    <version>0.6.1</version>
 </dependency>
 ```
 
@@ -115,13 +115,13 @@ KWTSMS_USERNAME=java_your_api_user
 KWTSMS_PASSWORD=java_your_api_pass
 KWTSMS_SENDER_ID=KWT-SMS
 KWTSMS_TEST_MODE=1                # 1, true, yes or on (any case, spaces ignored) = test mode; any other value or unset = live
-KWTSMS_LOG_FILE=kwtsms.log
+KWTSMS_LOG_FILE=
 ```
 
 Or pass credentials directly:
 
 ```java
-KwtSMS sms = new KwtSMS("java_your_api_user", "java_your_api_pass", "MY-SENDER", false, "kwtsms.log");
+KwtSMS sms = new KwtSMS("java_your_api_user", "java_your_api_pass", "MY-SENDER", false, "");
 ```
 
 `KwtSMS.fromEnv()` reads environment variables first, falls back to `.env` file.
@@ -132,8 +132,8 @@ Every API request carries the User-Agent `kwtsms-java/<version>`: the library na
 personal or customer data. Pass your own product token as the sixth constructor argument to put it in front:
 
 ```java
-KwtSMS sms = new KwtSMS("java_your_api_user", "java_your_api_pass", "MY-SENDER", false, "kwtsms.log", "my-shop/2.1.0");
-// User-Agent: my-shop/2.1.0 kwtsms-java/0.6.0
+KwtSMS sms = new KwtSMS("java_your_api_user", "java_your_api_pass", "MY-SENDER", false, "", "my-shop/2.1.0");
+// User-Agent: my-shop/2.1.0 kwtsms-java/0.6.1
 ```
 
 ## Credential Management
@@ -434,6 +434,7 @@ Before going live:
 - **ERR013 retry**: Queue-full errors are automatically retried up to 3 times with exponential backoff (30s / 60s / 120s).
 - **Error enrichment**: Every API error response includes an `action` field with a developer-friendly fix hint.
 - **Credential masking**: Passwords are always masked as `***` in log files. Never exposed.
+- **Log file off by default**: No log file is written by default. To keep one, set `KWTSMS_LOG_FILE` or the log file argument to a full path outside any web folder: it holds phone numbers and message texts.
 - **Balance caching**: Balance is cached from every `verify()` and `send()` response. `balance()` falls back to the cached value on API failure.
 
 ## Examples

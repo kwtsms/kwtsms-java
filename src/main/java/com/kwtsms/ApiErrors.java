@@ -56,6 +56,7 @@ public final class ApiErrors {
         m.put("ERR036", "Emoji are not supported.");
         // ERR037 added (HTTPS required).
         m.put("ERR037", "HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.");
+        m.put("ERR038", "The number does not accept SMS from kwtSMS. Nothing was charged. Do not send to this number again.");
         m.put("ERR_INVALID_INPUT", "One or more phone numbers are invalid. See details above.");
         API_ERRORS = Collections.unmodifiableMap(m);
     }

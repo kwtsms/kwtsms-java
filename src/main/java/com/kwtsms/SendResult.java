@@ -20,6 +20,7 @@ public final class SendResult {
     private final List<InvalidEntry> invalid;
     private final boolean alreadySent;
     private final List<BatchError> errors;
+    private final List<String> blockedNumbers;
 
     public SendResult(String result, String msgId, Integer numbers, Double pointsCharged,
                       Double balanceAfter, Long unixTimestamp, String code, String description,
@@ -31,6 +32,15 @@ public final class SendResult {
     public SendResult(String result, String msgId, Integer numbers, Double pointsCharged,
                       Double balanceAfter, Long unixTimestamp, String code, String description,
                       String action, List<InvalidEntry> invalid, List<BatchError> errors) {
+        this(result, msgId, numbers, pointsCharged, balanceAfter, unixTimestamp, code, description,
+                action, invalid, errors, null);
+    }
+
+    public SendResult(String result, String msgId, Integer numbers, Double pointsCharged,
+                      Double balanceAfter, Long unixTimestamp, String code, String description,
+                      String action, List<InvalidEntry> invalid, List<BatchError> errors,
+                      List<String> blockedNumbers) {
+        this.blockedNumbers = blockedNumbers == null ? Collections.emptyList() : Collections.unmodifiableList(blockedNumbers);
         this.errors = errors == null ? Collections.emptyList() : Collections.unmodifiableList(errors);
         this.result = result;
         this.msgId = msgId;
@@ -58,10 +68,14 @@ public final class SendResult {
         this.invalid = invalid == null ? Collections.emptyList() : Collections.unmodifiableList(invalid);
         this.alreadySent = "OK".equals(first.result);
         this.errors = first.errors;
+        this.blockedNumbers = first.blockedNumbers;
     }
 
     /** Failed batches of a send to more than 200 numbers (batch 1 is the first 200); empty otherwise. */
     public List<BatchError> getErrors() { return errors; }
+
+    /** Numbers of an OK answer that got no SMS and cost nothing: their owners block it. Empty when none. */
+    public List<String> getBlockedNumbers() { return blockedNumbers; }
 
     /** The first result again, for a repeated client reference. */
     SendResult repeated(List<InvalidEntry> currentInvalid) {

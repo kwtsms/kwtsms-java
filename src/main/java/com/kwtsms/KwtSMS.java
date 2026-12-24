@@ -415,7 +415,8 @@ public class KwtSMS {
                     bulkResult.getMsgIds().isEmpty() ? null : bulkResult.getMsgIds().get(0),
                     bulkResult.getNumbers(), bulkResult.getPointsCharged(),
                     bulkResult.getBalanceAfter(), null,
-                    code, description, action, bulkResult.getInvalid(), bulkResult.getErrors());
+                    code, description, action, bulkResult.getInvalid(), bulkResult.getErrors(),
+                    bulkResult.getBlockedNumbers());
         }
 
         // Single batch send
@@ -511,7 +512,8 @@ public class KwtSMS {
                         objToDouble(response.get("points-charged")), // pointsCharged Integer->Double, keep decimal credits
                         balanceAfter,
                         objToLong(response.get("unix-timestamp")),
-                        null, null, null, invalidEntries);
+                        null, null, null, invalidEntries, null,
+                        objToStringList(response.get("blocked-numbers")));
             } else {
                 Map<String, Object> enriched = ApiErrors.enrichError(response);
                 return new SendResult("ERROR", null, null, null, null, null,
@@ -577,6 +579,7 @@ public class KwtSMS {
         List<List<String>> batches = partition(phones, MAX_BATCH_SIZE);
         List<String> msgIds = new ArrayList<>();
         List<BatchError> errors = new ArrayList<>();
+        List<String> blocked = new ArrayList<>();
         int totalNumbers = 0;
         double totalPoints = 0; // pointsCharged Integer->Double, keep decimal credits
         Double lastBalance = null;
@@ -590,6 +593,7 @@ public class KwtSMS {
 
             if ("OK".equals(result.getResult())) {
                 if (result.getMsgId() != null) msgIds.add(result.getMsgId());
+                blocked.addAll(result.getBlockedNumbers());
                 if (result.getNumbers() != null) totalNumbers += result.getNumbers();
                 if (result.getPointsCharged() != null) totalPoints += result.getPointsCharged();
                 if (result.getBalanceAfter() != null) lastBalance = result.getBalanceAfter();
@@ -623,7 +627,7 @@ public class KwtSMS {
         }
 
         return new BulkSendResult(overallResult, true, batches.size(), totalNumbers,
-                totalPoints, lastBalance, msgIds, errors, invalidEntries, code, description);
+                totalPoints, lastBalance, msgIds, errors, invalidEntries, code, description, blocked);
     }
 
     private SendResult sendBatchWithRetry(List<String> phones, String cleanedMessage,
@@ -830,6 +834,16 @@ public class KwtSMS {
     // ──────────────────────────────────────────────
     // Helpers
     // ──────────────────────────────────────────────
+
+    private static List<String> objToStringList(Object value) {
+        List<String> list = new ArrayList<>();
+        if (value instanceof List) {
+            for (Object item : (List<?>) value) {
+                if (item != null) list.add(item.toString());
+            }
+        }
+        return list;
+    }
 
     private static String objToString(Object value) {
         return value == null ? null : value.toString();

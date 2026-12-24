@@ -187,7 +187,10 @@ r.getCode();          // error code (e.g., "ERR003")
 r.getDescription();   // error description
 r.getAction();        // developer-friendly action message
 r.getInvalid();       // list of numbers that failed local validation
+r.getBlockedNumbers(); // OK answer: numbers that block SMS, not sent, not charged
 ```
+
+When every number is blocked by its owner, the code is `ERR038`.
 
 ### Unknown outcome and client reference
 

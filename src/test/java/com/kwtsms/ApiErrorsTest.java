@@ -23,6 +23,8 @@ class ApiErrorsTest {
         assertEquals("Your IP is a banned proxy or VPN. Send from a normal connection.", ApiErrors.API_ERRORS.get("ERR034"));
         assertEquals("Daily international SMS limit reached.", ApiErrors.API_ERRORS.get("ERR035"));
         assertEquals("Emoji are not supported.", ApiErrors.API_ERRORS.get("ERR036"));
+        assertEquals("The number does not accept SMS from kwtSMS. Nothing was charged. Do not send to this number again.",
+                ApiErrors.API_ERRORS.get("ERR038"));
         // ERR037 added
         assertTrue(ApiErrors.API_ERRORS.get("ERR037").contains("https://www.kwtsms.com/API/"));
         assertNotNull(ApiErrors.API_ERRORS.get("ERR_INVALID_INPUT"));

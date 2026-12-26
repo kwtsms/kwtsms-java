@@ -19,10 +19,20 @@ public final class BulkSendResult {
     private final List<InvalidEntry> invalid;
     private final String code;
     private final String description;
+    private final List<String> blockedNumbers;
 
     public BulkSendResult(String result, boolean bulk, int batches, int numbers, double pointsCharged,
                           Double balanceAfter, List<String> msgIds, List<BatchError> errors,
                           List<InvalidEntry> invalid, String code, String description) {
+        this(result, bulk, batches, numbers, pointsCharged, balanceAfter, msgIds, errors, invalid, code,
+                description, null);
+    }
+
+    public BulkSendResult(String result, boolean bulk, int batches, int numbers, double pointsCharged,
+                          Double balanceAfter, List<String> msgIds, List<BatchError> errors,
+                          List<InvalidEntry> invalid, String code, String description,
+                          List<String> blockedNumbers) {
+        this.blockedNumbers = blockedNumbers == null ? Collections.emptyList() : Collections.unmodifiableList(blockedNumbers);
         this.result = result;
         this.bulk = bulk;
         this.batches = batches;
@@ -48,6 +58,8 @@ public final class BulkSendResult {
     public List<InvalidEntry> getInvalid() { return invalid; }
     public String getCode() { return code; }
     public String getDescription() { return description; }
+    /** Blocked numbers of all batches: they got no SMS and cost nothing. Empty when none. */
+    public List<String> getBlockedNumbers() { return blockedNumbers; }
 
     @Override
     public String toString() {

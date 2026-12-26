@@ -49,7 +49,7 @@ repositories {
 
 // build.gradle
 dependencies {
-    implementation 'com.github.kwtsms:kwtsms-java:0.6.1'
+    implementation 'com.github.kwtsms:kwtsms-java:0.7.0'
 }
 ```
 
@@ -63,7 +63,7 @@ repositories {
 
 // build.gradle.kts
 dependencies {
-    implementation("com.github.kwtsms:kwtsms-java:0.6.1")
+    implementation("com.github.kwtsms:kwtsms-java:0.7.0")
 }
 ```
 
@@ -80,7 +80,7 @@ dependencies {
 <dependency>
     <groupId>com.github.kwtsms</groupId>
     <artifactId>kwtsms-java</artifactId>
-    <version>0.6.1</version>
+    <version>0.7.0</version>
 </dependency>
 ```
 
@@ -133,7 +133,7 @@ personal or customer data. Pass your own product token as the sixth constructor 
 
 ```java
 KwtSMS sms = new KwtSMS("java_your_api_user", "java_your_api_pass", "MY-SENDER", false, "", "my-shop/2.1.0");
-// User-Agent: my-shop/2.1.0 kwtsms-java/0.6.1
+// User-Agent: my-shop/2.1.0 kwtsms-java/0.7.0
 ```
 
 ## Credential Management
@@ -187,7 +187,34 @@ r.getCode();          // error code (e.g., "ERR003")
 r.getDescription();   // error description
 r.getAction();        // developer-friendly action message
 r.getInvalid();       // list of numbers that failed local validation
+r.getBlockedNumbers(); // OK answer: numbers that block SMS, not sent, not charged
 ```
+
+When every number is blocked by its owner, the code is `ERR038`.
+
+### Unknown outcome and client reference
+
+If a send may have reached kwtSMS but the answer was lost (read timeout, connection reset or closed, a redirect, HTTP 5xx, empty or non-JSON reply), the code is `UNKNOWN_OUTCOME`. Check the Sending Queue or message reports in your account before you send again. The library never retries it. A network error without a code means the request never reached kwtSMS.
+
+When `send()` has more than 200 numbers and some batches fail, `getErrors()` on the result lists each failed batch with its number, code and message. A batch is 200 of your valid numbers after duplicates are removed. Do not send the accepted batches again.
+
+You can give a send your own reference (`clientRef`, max 128 characters, up to 200 numbers per call). It is kept in this process only and never sent to the API:
+
+- the same reference after an OK or unknown result returns that result and sends nothing (`isAlreadySent()` is true for a repeated OK);
+- while the first send is running it returns `SEND_IN_PROGRESS`;
+- an API or network error frees the reference;
+- the same reference with other numbers, message, sender ID or test mode returns `REFERENCE_REUSED` and nothing is sent, also while the first send is running (the order of the numbers and duplicates do not count): use a new reference for each new message;
+- a reference with more than 200 numbers is refused and nothing is sent;
+- only the last 1000 references are remembered; the oldest finished ones are dropped, and one whose send is still running is always kept.
+
+```java
+SendResult r = sms.send("965XXXXXXXX", "Your OTP for MYAPP is: 123456", null, "order-1042-otp"); // null = default sender
+if ("UNKNOWN_OUTCOME".equals(r.getCode())) {
+    System.out.println(r.getAction()); // check the account before you send again
+}
+```
+
+In a bulk send, a lost batch appears in `getErrors()` with the code `UNKNOWN_OUTCOME` and the other batches are still sent. `send()` with more than 200 numbers then reports `UNKNOWN_OUTCOME` as its code.
 
 ### Send Bulk (>200 numbers)
 

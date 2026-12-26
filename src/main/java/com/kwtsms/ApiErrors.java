@@ -11,6 +11,10 @@ public final class ApiErrors {
 
     private ApiErrors() {}
 
+    /** Action text for the UNKNOWN_OUTCOME code, which the client sets when a send got no clear answer. */
+    public static final String UNKNOWN_OUTCOME_ACTION = "The message may have been accepted. Check the "
+            + "Sending Queue or message reports in your kwtSMS account before you send it again.";
+
     /** Read-only map of all kwtSMS error codes to action messages. */
     public static final Map<String, String> API_ERRORS;
 
@@ -24,11 +28,11 @@ public final class ApiErrors {
         // ERR006/ERR025 sample is now the 965XXXXXXXX placeholder, the old one belongs to a real person.
         m.put("ERR006", "No valid phone numbers. Make sure each number includes the country code (e.g., 965XXXXXXXX for Kuwait, not XXXXXXXX).");
         m.put("ERR007", "Too many numbers in a single request (maximum 200). Split into smaller batches.");
-        m.put("ERR008", "This sender ID is banned. Use a different sender ID registered on your kwtSMS account.");
+        m.put("ERR008", "This sender ID is banned or not found. Sender IDs are case sensitive (\"Kuwait\" is not the same as \"KUWAIT\"). Check your registered sender IDs at kwtsms.com.");
         m.put("ERR009", "Message is empty. Provide a non-empty message text.");
         m.put("ERR010", "Account balance is zero. Recharge credits at kwtsms.com.");
         m.put("ERR011", "Insufficient balance for this send. Buy more credits at kwtsms.com.");
-        m.put("ERR012", "Message is too long (over 6 SMS pages). Shorten your message.");
+        m.put("ERR012", "Message is too long (over 7 SMS pages). Shorten your message.");
         m.put("ERR013", "Send queue is full (1000 messages). Wait a moment and try again.");
         m.put("ERR019", "No delivery reports found for this message.");
         m.put("ERR020", "Message ID does not exist. Make sure you saved the msg-id from the send response.");
@@ -52,6 +56,7 @@ public final class ApiErrors {
         m.put("ERR036", "Emoji are not supported.");
         // ERR037 added (HTTPS required).
         m.put("ERR037", "HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.");
+        m.put("ERR038", "The number does not accept SMS from kwtSMS. Nothing was charged. Do not send to this number again.");
         m.put("ERR_INVALID_INPUT", "One or more phone numbers are invalid. See details above.");
         API_ERRORS = Collections.unmodifiableMap(m);
     }

@@ -148,4 +148,23 @@ class MessageUtilsTest {
     void cleanMessage_combiningEnclosingKeycap() {
         assertEquals("1", MessageUtils.cleanMessage("1\u20E3"));
     }
+
+    @Test
+    void keepsComparisonSignsAndStripsTags() {
+        for (String text : new String[] {"1 < 2", "1<2", "price <5 KD", "a < b > c", "x <> y", "5 <6 and 7> 3"}) {
+            assertEquals(text, MessageUtils.cleanMessage(text));
+        }
+        assertEquals("x", MessageUtils.cleanMessage("<b>x</b>"));
+        assertEquals("ab", MessageUtils.cleanMessage("a<br/>b<!-- c -->"));
+        assertEquals("", MessageUtils.cleanMessage("<<x>a href=http://e.example>"));
+        assertEquals("hi", MessageUtils.cleanMessage("<\u200bb>hi"));
+        assertEquals("q", MessageUtils.cleanMessage("</<b>b>q"));
+    }
+
+    @Test
+    void emojiLineEndingsAndHiddenMarks() {
+        assertEquals("", MessageUtils.cleanMessage("\u231A\u23F0\u2B50\u2B55\u2B1B\u25FD"));
+        assertEquals("a\nb\nc", MessageUtils.cleanMessage("a\r\nb\rc"));
+        assertEquals("abcde", MessageUtils.cleanMessage("a\u061Cb\u180Ec\u0085d\u200Ee"));
+    }
 }

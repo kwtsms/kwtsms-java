@@ -2,9 +2,13 @@ package com.kwtsms;
 
 import java.io.IOException; // version resource
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +59,25 @@ public class KwtSMS {
     private static final int MAX_BATCH_SIZE = 200;
     private static final long BATCH_DELAY_MS = 500L;
     private static final long[] ERR013_RETRY_DELAYS = {30_000L, 60_000L, 120_000L};
+    private static final int CLIENT_REF_MAX_LENGTH = 128;
+    private static final int CLIENT_REF_MAX_ENTRIES = 1000;
+    private static final String UNKNOWN_OUTCOME = "UNKNOWN_OUTCOME";
+
+    private final Map<String, ClientRef> clientRefs = new LinkedHashMap<>();
+
+    /** What a reference was used for and what came of it. */
+    private static final class ClientRef {
+        private final byte[] hash;
+        private SendResult result; // null while the send is still running
+
+        private ClientRef(byte[] hash) {
+            this.hash = hash;
+        }
+    }
+
+    // Package-private so tests can point the client at a local server.
+    String baseUrl = ApiRequest.BASE_URL;
+    int timeoutMs = ApiRequest.TIMEOUT_MS;
 
     /**
      * Create a KwtSMS client.
@@ -301,7 +324,40 @@ public class KwtSMS {
         return sendToPhones(mobiles, message, sender);
     }
 
+    /**
+     * Send with your own reference, so that a repeated call does not send the same SMS again.
+     *
+     * <p>The reference stays in this process's memory and is never sent to the API. A repeat after OK or
+     * UNKNOWN_OUTCOME returns the first result and sends nothing; while the first send runs it returns
+     * SEND_IN_PROGRESS. After an API or network error the reference is free again.
+     *
+     * @param mobile    one number, or several separated by commas (200 at most with a reference)
+     * @param sender    sender ID, or null for the default
+     * @param clientRef 1 to 128 characters, or null for none
+     */
+    public SendResult send(String mobile, String message, String sender, String clientRef) {
+        return send(Arrays.asList(mobile.split(",")), message, sender, clientRef);
+    }
+
+    /** List form of {@link #send(String, String, String, String)}. */
+    public SendResult send(List<String> mobiles, String message, String sender, String clientRef) {
+        if (clientRef != null && (clientRef.isEmpty() || clientRef.length() > CLIENT_REF_MAX_LENGTH)) {
+            return inputError("clientRef must be 1 to " + CLIENT_REF_MAX_LENGTH + " characters. Nothing was sent.");
+        }
+        return sendToPhones(mobiles, message, sender, clientRef);
+    }
+
+    private static SendResult inputError(String description) {
+        return new SendResult("ERROR", null, null, null, null, null,
+                "ERR_INVALID_INPUT", description, ApiErrors.API_ERRORS.get("ERR_INVALID_INPUT"),
+                Collections.emptyList());
+    }
+
     private SendResult sendToPhones(List<String> phones, String message, String sender) {
+        return sendToPhones(phones, message, sender, null);
+    }
+
+    private SendResult sendToPhones(List<String> phones, String message, String sender, String clientRef) {
         List<String> validPhones = new ArrayList<>();
         List<InvalidEntry> invalidEntries = new ArrayList<>();
 
@@ -332,18 +388,105 @@ public class KwtSMS {
                     ApiErrors.API_ERRORS.get("ERR009"), invalidEntries);
         }
 
+        if (clientRef != null) {
+            if (deduplicated.size() > MAX_BATCH_SIZE) {
+                return inputError("clientRef works with at most " + MAX_BATCH_SIZE
+                        + " numbers per call. Nothing was sent.");
+            }
+            return sendWithClientRef(clientRef, deduplicated, cleanedMessage, sender, invalidEntries);
+        }
+
         // If >200 numbers, use bulk send
         if (deduplicated.size() > MAX_BATCH_SIZE) {
             BulkSendResult bulkResult = sendBulkInternal(deduplicated, cleanedMessage, sender, invalidEntries);
+            String code = bulkResult.getCode();
+            String description = bulkResult.getDescription();
+            String action = null;
+            // This shape has no per-batch list, so a lost batch must show here or it gets sent again.
+            for (BatchError error : bulkResult.getErrors()) {
+                if (UNKNOWN_OUTCOME.equals(error.getCode())) {
+                    code = UNKNOWN_OUTCOME;
+                    description = error.getDescription();
+                    action = ApiErrors.UNKNOWN_OUTCOME_ACTION;
+                    break;
+                }
+            }
             return new SendResult(bulkResult.getResult(),
                     bulkResult.getMsgIds().isEmpty() ? null : bulkResult.getMsgIds().get(0),
                     bulkResult.getNumbers(), bulkResult.getPointsCharged(),
                     bulkResult.getBalanceAfter(), null,
-                    bulkResult.getCode(), bulkResult.getDescription(), null, bulkResult.getInvalid());
+                    code, description, action, bulkResult.getInvalid(), bulkResult.getErrors(),
+                    bulkResult.getBlockedNumbers());
         }
 
         // Single batch send
         return sendSingleBatch(deduplicated, cleanedMessage, sender, invalidEntries);
+    }
+
+    /** SHA-256 of one send. The order of the numbers does not matter; they are already unique. */
+    private byte[] contentHash(List<String> phones, String cleanedMessage, String sender) {
+        List<String> sorted = new ArrayList<>(phones);
+        Collections.sort(sorted);
+        Map<String, Object> content = new LinkedHashMap<>();
+        content.put("mobile", sorted);
+        content.put("message", cleanedMessage);
+        content.put("sender", sender != null ? sender : senderId);
+        content.put("test", testMode);
+        try {
+            // JSON keeps the fields apart.
+            return MessageDigest.getInstance("SHA-256")
+                    .digest(ApiRequest.toJson(content).getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is not available", e);
+        }
+    }
+
+    private SendResult sendWithClientRef(String clientRef, List<String> phones, String cleanedMessage,
+                                         String sender, List<InvalidEntry> invalidEntries) {
+        byte[] hash = contentHash(phones, cleanedMessage, sender);
+        synchronized (clientRefs) {
+            ClientRef entry = clientRefs.get(clientRef);
+            if (entry != null) {
+                if (!Arrays.equals(entry.hash, hash)) {
+                    return new SendResult("ERROR", null, null, null, null, null, "REFERENCE_REUSED",
+                            "This client reference was already used for a different message.",
+                            "Use a new reference for each new message.",
+                            invalidEntries);
+                }
+                SendResult first = entry.result;
+                if (first == null) {
+                    return new SendResult("ERROR", null, null, null, null, null, "SEND_IN_PROGRESS",
+                            "A send with this clientRef is still running. Nothing was sent.",
+                            "Wait for the first send to finish before you use this clientRef again.",
+                            invalidEntries);
+                }
+                return first.repeated(invalidEntries);
+            }
+            clientRefs.put(clientRef, new ClientRef(hash));
+            // Drop the oldest finished ones; a running send keeps its reference.
+            Iterator<ClientRef> oldest = clientRefs.values().iterator();
+            while (clientRefs.size() > CLIENT_REF_MAX_ENTRIES && oldest.hasNext()) {
+                if (oldest.next().result != null) {
+                    oldest.remove();
+                }
+            }
+        }
+
+        SendResult result = null;
+        try {
+            result = sendSingleBatch(phones, cleanedMessage, sender, invalidEntries);
+            return result;
+        } finally {
+            synchronized (clientRefs) {
+                if (result != null
+                        && ("OK".equals(result.getResult()) || UNKNOWN_OUTCOME.equals(result.getCode()))) {
+                    // Still there: a running reference is never dropped.
+                    clientRefs.get(clientRef).result = result;
+                } else {
+                    clientRefs.remove(clientRef);
+                }
+            }
+        }
     }
 
     private SendResult sendSingleBatch(List<String> phones, String cleanedMessage,
@@ -355,7 +498,7 @@ public class KwtSMS {
         payload.put("test", testMode ? "1" : "0");
 
         try {
-            Map<String, Object> response = ApiRequest.post("send", payload, logFile, userAgent); // UA
+            Map<String, Object> response = ApiRequest.post(baseUrl, "send", payload, logFile, userAgent, timeoutMs);
             String result = objToString(response.get("result"));
 
             if ("OK".equals(result)) {
@@ -369,7 +512,8 @@ public class KwtSMS {
                         objToDouble(response.get("points-charged")), // pointsCharged Integer->Double, keep decimal credits
                         balanceAfter,
                         objToLong(response.get("unix-timestamp")),
-                        null, null, null, invalidEntries);
+                        null, null, null, invalidEntries, null,
+                        objToStringList(response.get("blocked-numbers")));
             } else {
                 Map<String, Object> enriched = ApiErrors.enrichError(response);
                 return new SendResult("ERROR", null, null, null, null, null,
@@ -378,6 +522,9 @@ public class KwtSMS {
                         objToString(enriched.get("action")),
                         invalidEntries);
             }
+        } catch (UnknownOutcomeException e) {
+            return new SendResult("ERROR", null, null, null, null, null,
+                    UNKNOWN_OUTCOME, e.getMessage(), ApiErrors.UNKNOWN_OUTCOME_ACTION, invalidEntries);
         } catch (Exception e) {
             return new SendResult("ERROR", null, null, null, null, null,
                     null, e.getMessage() != null ? e.getMessage() : "Unknown error",
@@ -432,6 +579,7 @@ public class KwtSMS {
         List<List<String>> batches = partition(phones, MAX_BATCH_SIZE);
         List<String> msgIds = new ArrayList<>();
         List<BatchError> errors = new ArrayList<>();
+        List<String> blocked = new ArrayList<>();
         int totalNumbers = 0;
         double totalPoints = 0; // pointsCharged Integer->Double, keep decimal credits
         Double lastBalance = null;
@@ -445,6 +593,7 @@ public class KwtSMS {
 
             if ("OK".equals(result.getResult())) {
                 if (result.getMsgId() != null) msgIds.add(result.getMsgId());
+                blocked.addAll(result.getBlockedNumbers());
                 if (result.getNumbers() != null) totalNumbers += result.getNumbers();
                 if (result.getPointsCharged() != null) totalPoints += result.getPointsCharged();
                 if (result.getBalanceAfter() != null) lastBalance = result.getBalanceAfter();
@@ -464,8 +613,21 @@ public class KwtSMS {
             overallResult = "PARTIAL";
         }
 
+        // Nothing accepted and a batch in doubt: the top-level code must say so, or all get sent again.
+        String code = null;
+        String description = null;
+        if ("ERROR".equals(overallResult)) {
+            for (BatchError error : errors) {
+                if (UNKNOWN_OUTCOME.equals(error.getCode())) {
+                    code = UNKNOWN_OUTCOME;
+                    description = error.getDescription();
+                    break;
+                }
+            }
+        }
+
         return new BulkSendResult(overallResult, true, batches.size(), totalNumbers,
-                totalPoints, lastBalance, msgIds, errors, invalidEntries, null, null);
+                totalPoints, lastBalance, msgIds, errors, invalidEntries, code, description, blocked);
     }
 
     private SendResult sendBatchWithRetry(List<String> phones, String cleanedMessage,
@@ -672,6 +834,16 @@ public class KwtSMS {
     // ──────────────────────────────────────────────
     // Helpers
     // ──────────────────────────────────────────────
+
+    private static List<String> objToStringList(Object value) {
+        List<String> list = new ArrayList<>();
+        if (value instanceof List) {
+            for (Object item : (List<?>) value) {
+                if (item != null) list.add(item.toString());
+            }
+        }
+        return list;
+    }
 
     private static String objToString(Object value) {
         return value == null ? null : value.toString();

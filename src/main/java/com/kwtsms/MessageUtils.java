@@ -30,6 +30,9 @@ public final class MessageUtils {
 
         StringBuilder sb = new StringBuilder(text.length());
 
+        // CRLF and lone CR become LF
+        text = text.replace("\r\n", "\n").replace('\r', '\n');
+
         // Steps 1-5: character-level processing using code points
         int i = 0;
         while (i < text.length()) {
@@ -79,6 +82,11 @@ public final class MessageUtils {
                (cp >= 0x2700 && cp <= 0x27BF) ||     // Dingbats
                (cp >= 0xFE00 && cp <= 0xFE0F) ||     // Variation selectors
                cp == 0x20E3 ||                        // Combining enclosing keycap
+               (cp >= 0x231A && cp <= 0x231B) ||     // Watch, hourglass
+               (cp >= 0x23E9 && cp <= 0x23FA) ||     // Media buttons, clocks
+               (cp >= 0x25FD && cp <= 0x25FE) ||     // Small squares
+               (cp >= 0x2B1B && cp <= 0x2B1C) ||     // Large squares
+               cp == 0x2B50 || cp == 0x2B55 ||       // Star, circle
                (cp >= 0xE0000 && cp <= 0xE007F);     // Tags block
     }
 
@@ -95,6 +103,8 @@ public final class MessageUtils {
     private static boolean isDirectionalFormatting(int cp) {
         return cp == 0x200E ||                    // Left-to-right mark
                cp == 0x200F ||                    // Right-to-left mark
+               cp == 0x061C ||                    // Arabic letter mark
+               cp == 0x180E ||                    // Mongolian vowel separator
                (cp >= 0x202A && cp <= 0x202E) ||  // LRE, RLE, PDF, LRO, RLO
                (cp >= 0x2066 && cp <= 0x2069);    // LRI, RLI, FSI, PDI
     }
@@ -108,7 +118,33 @@ public final class MessageUtils {
         return cp >= 0x0080 && cp <= 0x009F;
     }
 
+    /**
+     * Removes HTML tags in one pass.
+     * "&lt;" opens a tag before a letter, "/" + letter, "!" or "?", so "1 &lt; 2" is kept.
+     * Checked at every "&gt;" on the text kept so far, so removing one tag cannot leave another.
+     */
     private static String stripHtmlTags(String text) {
-        return text.replaceAll("<[^>]*>", "");
+        StringBuilder out = new StringBuilder(text.length());
+        int start = -1; // position in out of the first open tag
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '>' && start >= 0) {
+                out.setLength(start);
+                start = -1;
+                continue;
+            }
+            out.append(c);
+            int n = out.length();
+            if (start >= 0 || n < 2) {
+                continue;
+            }
+            boolean letter = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+            if ((letter || c == '!' || c == '?') && out.charAt(n - 2) == '<') {
+                start = n - 2;
+            } else if (letter && n > 2 && out.charAt(n - 2) == '/' && out.charAt(n - 3) == '<') {
+                start = n - 3;
+            }
+        }
+        return out.toString();
     }
 }

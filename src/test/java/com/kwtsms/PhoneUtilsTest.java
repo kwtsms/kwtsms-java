@@ -450,4 +450,14 @@ class PhoneUtilsTest {
         List<String> result = PhoneUtils.deduplicatePhones(Arrays.asList());
         assertTrue(result.isEmpty());
     }
+
+    @Test
+    void digitsOfOtherScriptsAreDroppedAndInvalid() {
+        assertEquals("9655000000", PhoneUtils.normalizePhone("9655000\u096B000"));
+        for (String raw : new String[] {"\u096F\u096F\u096F\u096F\u096F\u096F\u096F\u096F", "9655000000\u0966", "\uFF19\uFF16\uFF1550000000"}) {
+            PhoneUtils.ValidationResult result = PhoneUtils.validatePhoneInput(raw);
+            assertFalse(result.isValid());
+            assertTrue(result.getError().contains("not supported"));
+        }
+    }
 }

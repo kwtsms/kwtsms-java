@@ -245,8 +245,9 @@ public final class PhoneUtils {
 
         // Strip domestic trunk prefix (leading 0 after country code)
         // e.g. 9660559... -> 966559..., 97105x -> 9715x, 20010x -> 2010x
+        // A local number of 9 digits or less can start like a foreign code: it keeps its 0
         String cc = findCountryCode(normalized);
-        if (cc != null) {
+        if (cc != null && normalized.length() > 9) {
             String local = normalized.substring(cc.length());
             if (local.startsWith("0")) {
                 // Strip leading zeros from local part

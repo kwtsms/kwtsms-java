@@ -86,6 +86,12 @@ class PhoneUtilsTest {
     // ── Trunk prefix stripping ──
 
     @Test
+    void normalizePhone_shortLocalNumberKeepsItsZero() {
+        assertEquals("98000000", PhoneUtils.normalizePhone("98000000"));
+        assertEquals("55012345", PhoneUtils.normalizePhone("55012345"));
+    }
+
+    @Test
     void normalizePhone_saudiTrunkPrefix() {
         // 9660559123456 -> 966559123456 (strip leading 0 after 966)
         assertEquals("966559123456", PhoneUtils.normalizePhone("9660559123456"));

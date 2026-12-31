@@ -24,7 +24,6 @@ public final class ApiErrors {
         m.put("ERR002", "A required parameter is missing. Check that username, password, sender, mobile, and message are all provided.");
         m.put("ERR003", "Wrong API username or password. Check KWTSMS_USERNAME and KWTSMS_PASSWORD. These are your API credentials, not your account mobile number.");
         m.put("ERR004", "This account does not have API access. Contact kwtSMS support to enable it.");
-        m.put("ERR005", "This account is blocked. Contact kwtSMS support.");
         // ERR006/ERR025 sample is now the 965XXXXXXXX placeholder, the old one belongs to a real person.
         m.put("ERR006", "No valid phone numbers. Make sure each number includes the country code (e.g., 965XXXXXXXX for Kuwait, not XXXXXXXX).");
         m.put("ERR007", "Too many numbers in a single request (maximum 500). Split into smaller batches.");
@@ -50,8 +49,7 @@ public final class ApiErrors {
         m.put("ERR031", "Message rejected: bad language detected.");
         m.put("ERR032", "Message rejected: spam detected.");
         m.put("ERR033", "No active coverage found. Contact kwtSMS support.");
-        // ERR034-ERR036 added from the API documentation (#sec-errors).
-        m.put("ERR034", "Your IP is a banned proxy or VPN. Send from a normal connection.");
+        // ERR035 and ERR036 added from the API documentation (#sec-errors).
         m.put("ERR035", "Daily international SMS limit reached.");
         m.put("ERR036", "Emoji are not supported.");
         // ERR037 added (HTTPS required).

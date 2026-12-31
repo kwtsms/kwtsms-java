@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Result of a bulk send (>200 numbers, auto-batched).
+ * Result of a bulk send (>500 numbers, auto-batched).
  */
 public final class BulkSendResult {
     private final String result;

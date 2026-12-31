@@ -5,7 +5,7 @@ Demonstrates sending SMS to large recipient lists.
 ## Auto-Batching
 
 The `sendBulk()` method handles batching automatically:
-- Splits into batches of 200 (API maximum per request)
+- Splits into batches of 500 (API maximum per request)
 - 0.5 second delay between batches (rate limiting)
 - ERR013 (queue full) retried up to 3 times with exponential backoff (30s, 60s, 120s)
 

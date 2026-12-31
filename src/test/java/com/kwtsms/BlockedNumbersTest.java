@@ -53,7 +53,7 @@ class BlockedNumbersTest {
 
     private static List<String> many() {
         List<String> phones = new ArrayList<>();
-        for (int i = 0; i <= 200; i++) phones.add(Long.toString(96550000100L + i));
+        for (int i = 0; i <= 500; i++) phones.add(Long.toString(96550000100L + i));
         return phones;
     }
 

@@ -269,7 +269,7 @@ class UnknownOutcomeTest {
     @Test
     void sendOfManyNumbersListsTheFailedBatches() throws Exception {
         KwtSMS sms = client(serve((n, s) -> n == 2 ? null : http(200, OK)));
-        SendResult r = sms.send(numbers(450), "Hello", null);
+        SendResult r = sms.send(numbers(1050), "Hello", null);
         assertEquals("PARTIAL", r.getResult());
         assertEquals(1, r.getErrors().size());
         assertEquals(2, r.getErrors().get(0).getBatch());
@@ -286,7 +286,7 @@ class UnknownOutcomeTest {
     @Test
     void bulkListsTheLostBatchAndContinues() throws Exception {
         KwtSMS sms = client(serve((n, s) -> n == 2 ? null : http(200, OK)));
-        BulkSendResult r = sms.sendBulk(numbers(450), "Hello");
+        BulkSendResult r = sms.sendBulk(numbers(1050), "Hello");
         assertEquals("PARTIAL", r.getResult());
         assertEquals(3, r.getBatches());
         assertEquals(2, r.getMsgIds().size());
@@ -300,18 +300,18 @@ class UnknownOutcomeTest {
     void bulkWithNothingAcceptedAndOneLostIsUnknown() throws Exception {
         KwtSMS sms = client(serve((n, s) -> n == 2
                 ? null : http(200, "{\"result\":\"ERROR\",\"code\":\"ERR010\"}")));
-        BulkSendResult r = sms.sendBulk(numbers(450), "Hello");
+        BulkSendResult r = sms.sendBulk(numbers(1050), "Hello");
         assertEquals("ERROR", r.getResult());
         assertEquals("UNKNOWN_OUTCOME", r.getCode());
         assertEquals("ERR010", r.getErrors().get(0).getCode());
-        SendResult viaSend = sms.send(numbers(450), "Hello");
+        SendResult viaSend = sms.send(numbers(1050), "Hello");
         assertNotEquals("UNKNOWN_OUTCOME", viaSend.getCode(), "no batch was lost on the second run");
     }
 
     @Test
     void sendOverTwoHundredShowsTheLostBatch() throws Exception {
         KwtSMS sms = client(serve((n, s) -> n == 2 ? null : http(200, OK)));
-        SendResult r = sms.send(numbers(450), "Hello");
+        SendResult r = sms.send(numbers(1050), "Hello");
         assertEquals("PARTIAL", r.getResult());
         assertEquals("UNKNOWN_OUTCOME", r.getCode());
         assertEquals(ApiErrors.UNKNOWN_OUTCOME_ACTION, r.getAction());
@@ -395,7 +395,7 @@ class UnknownOutcomeTest {
         for (String ref : new String[] {"", String.join("", Collections.nCopies(129, "a"))}) {
             assertEquals("ERR_INVALID_INPUT", sms.send(PHONE, "Hello", null, ref).getCode());
         }
-        assertEquals("ERR_INVALID_INPUT", sms.send(numbers(201), "Hello", null, "r").getCode());
+        assertEquals("ERR_INVALID_INPUT", sms.send(numbers(501), "Hello", null, "r").getCode());
         assertEquals(0, requests.size());
         assertEquals("OK", sms.send(PHONE, "Hello", null, String.join("", Collections.nCopies(128, "a"))).getResult());
     }

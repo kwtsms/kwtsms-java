@@ -56,7 +56,7 @@ public class KwtSMS {
     private volatile Double cachedBalance;
     private volatile Double cachedPurchased;
 
-    private static final int MAX_BATCH_SIZE = 200;
+    private static final int MAX_BATCH_SIZE = 500;
     private static final long BATCH_DELAY_MS = 500L;
     private static final long[] ERR013_RETRY_DELAYS = {30_000L, 60_000L, 120_000L};
     private static final int CLIENT_REF_MAX_LENGTH = 128;
@@ -331,7 +331,7 @@ public class KwtSMS {
      * UNKNOWN_OUTCOME returns the first result and sends nothing; while the first send runs it returns
      * SEND_IN_PROGRESS. After an API or network error the reference is free again.
      *
-     * @param mobile    one number, or several separated by commas (200 at most with a reference)
+     * @param mobile    one number, or several separated by commas (500 at most with a reference)
      * @param sender    sender ID, or null for the default
      * @param clientRef 1 to 128 characters, or null for none
      */
@@ -396,7 +396,7 @@ public class KwtSMS {
             return sendWithClientRef(clientRef, deduplicated, cleanedMessage, sender, invalidEntries);
         }
 
-        // If >200 numbers, use bulk send
+        // If >500 numbers, use bulk send
         if (deduplicated.size() > MAX_BATCH_SIZE) {
             BulkSendResult bulkResult = sendBulkInternal(deduplicated, cleanedMessage, sender, invalidEntries);
             String code = bulkResult.getCode();
@@ -538,7 +538,7 @@ public class KwtSMS {
 
     /**
      * Send SMS to a large list of phone numbers with automatic batching.
-     * Numbers are split into batches of 200, with 0.5s delay between batches.
+     * Numbers are split into batches of 500, with 0.5s delay between batches.
      * ERR013 (queue full) is retried up to 3 times with exponential backoff.
      */
     public BulkSendResult sendBulk(List<String> mobiles, String message) {

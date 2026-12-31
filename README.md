@@ -193,15 +193,15 @@ r.getInvalid();       // list of numbers that failed local validation
 
 If a send may have reached kwtSMS but the answer was lost (read timeout, connection reset or closed, a redirect, HTTP 5xx, empty or non-JSON reply), the code is `UNKNOWN_OUTCOME`. Check the Sending Queue or message reports in your account before you send again. The library never retries it. A network error without a code means the request never reached kwtSMS.
 
-When `send()` has more than 200 numbers and some batches fail, `getErrors()` on the result lists each failed batch with its number, code and message. A batch is 200 of your valid numbers after duplicates are removed. Do not send the accepted batches again.
+When `send()` has more than 500 numbers and some batches fail, `getErrors()` on the result lists each failed batch with its number, code and message. A batch is 500 of your valid numbers after duplicates are removed. Do not send the accepted batches again.
 
-You can give a send your own reference (`clientRef`, max 128 characters, up to 200 numbers per call). It is kept in this process only and never sent to the API:
+You can give a send your own reference (`clientRef`, max 128 characters, up to 500 numbers per call). It is kept in this process only and never sent to the API:
 
 - the same reference after an OK or unknown result returns that result and sends nothing (`isAlreadySent()` is true for a repeated OK);
 - while the first send is running it returns `SEND_IN_PROGRESS`;
 - an API or network error frees the reference;
 - the same reference with other numbers, message, sender ID or test mode returns `REFERENCE_REUSED` and nothing is sent, also while the first send is running (the order of the numbers and duplicates do not count): use a new reference for each new message;
-- a reference with more than 200 numbers is refused and nothing is sent;
+- a reference with more than 500 numbers is refused and nothing is sent;
 - only the last 1000 references are remembered; the oldest finished ones are dropped, and one whose send is still running is always kept.
 
 ```java
@@ -211,9 +211,9 @@ if ("UNKNOWN_OUTCOME".equals(r.getCode())) {
 }
 ```
 
-In a bulk send, a lost batch appears in `getErrors()` with the code `UNKNOWN_OUTCOME` and the other batches are still sent. `send()` with more than 200 numbers then reports `UNKNOWN_OUTCOME` as its code.
+In a bulk send, a lost batch appears in `getErrors()` with the code `UNKNOWN_OUTCOME` and the other batches are still sent. `send()` with more than 500 numbers then reports `UNKNOWN_OUTCOME` as its code.
 
-### Send Bulk (>200 numbers)
+### Send Bulk (>500 numbers)
 
 ```java
 BulkSendResult r = sms.sendBulk(phoneList, "Campaign message");
@@ -454,7 +454,7 @@ Before going live:
 - **Phone normalization**: `+`, `00`, spaces, dashes, dots, parentheses stripped. Arabic-Indic digits converted. Leading zeros removed.
 - **Duplicate phone removal**: If the same number appears multiple times (in different formats), it is sent only once.
 - **Message cleaning**: Emojis removed (codepoint-safe). Hidden control characters (BOM, zero-width spaces, directional marks) removed. HTML tags stripped. Arabic-Indic digits in message body converted to Latin.
-- **Batch splitting**: More than 200 numbers are automatically split into batches of 200 with 0.5s delay between batches.
+- **Batch splitting**: More than 500 numbers are automatically split into batches of 500 with 0.5s delay between batches.
 - **ERR013 retry**: Queue-full errors are automatically retried up to 3 times with exponential backoff (30s / 60s / 120s).
 - **Error enrichment**: Every API error response includes an `action` field with a developer-friendly fix hint.
 - **Credential masking**: Passwords are always masked as `***` in log files. Never exposed.
@@ -470,7 +470,7 @@ See the [examples/](examples/) directory:
 | 00 | [Raw API](examples/00-raw-api/) | Call every kwtSMS endpoint directly - no library, no dependencies |
 | 01 | [Basic Usage](examples/01-basic-usage/) | Verify credentials, send SMS, check balance |
 | 02 | [OTP Flow](examples/02-otp-flow/) | Validate phone, send OTP with best practices |
-| 03 | [Bulk SMS](examples/03-bulk-sms/) | Bulk send with >200 number batching |
+| 03 | [Bulk SMS](examples/03-bulk-sms/) | Bulk send with >500 number batching |
 | 04 | [Spring Endpoint](examples/04-spring-endpoint/) | REST API endpoint using Spring Boot |
 | 05 | [Error Handling](examples/05-error-handling/) | All error paths, user-facing message mapping |
 | 06 | [OTP Production](examples/06-otp-production/) | Production OTP: rate limiting, CAPTCHA, hashed storage |

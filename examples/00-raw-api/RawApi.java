@@ -151,7 +151,7 @@ public class RawApi {
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         // 5. SEND SMS
         //    POST /API/send/
-        //    Send a message to one or more numbers (max 200 per request).
+        //    Send a message to one or more numbers (max 500 per request).
         //    Numbers: digits only, comma-separated, international format.
         //    IMPORTANT: Save msg-id and balance-after from every response.
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -185,7 +185,7 @@ public class RawApi {
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         // 6. SEND TO MULTIPLE NUMBERS
         //    Comma-separated, max 200 per request.
-        //    For >200 numbers, split into batches yourself.
+        //    For >500 numbers, split into batches yourself.
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
         System.out.println("── 6. Send to multiple numbers ──");

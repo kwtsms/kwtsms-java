@@ -89,7 +89,7 @@ Numbers must be digits only, international format, no prefix:
 | `+965XXXXXXXX` | `965XXXXXXXX` | Strip `+` |
 | `00965XXXXXXXX` | `965XXXXXXXX` | Strip `00` |
 | `965 XXXX XXXX` | `965XXXXXXXX` | Strip spaces |
-| Multiple numbers | `965XXXXXXXX,96512345678` | Comma-separated, max 200 |
+| Multiple numbers | `965XXXXXXXX,96512345678` | Comma-separated, max 500 |
 
 ## Response format
 
@@ -118,7 +118,7 @@ Numbers must be digits only, international format, no prefix:
 |------|---------|-----|
 | ERR003 | Wrong username or password | Check API credentials (not your mobile number) |
 | ERR006 | No valid numbers | Strip `+`, `00`, spaces - digits only |
-| ERR007 | More than 200 numbers | Split into batches of 200 |
+| ERR007 | More than 500 numbers | Split into batches of 500 |
 | ERR009 | Empty message | Provide message text |
 | ERR010 | Zero balance | Recharge at kwtsms.com |
 | ERR011 | Insufficient balance | Buy more credits |
@@ -144,7 +144,7 @@ This example shows raw HTTP calls. For production use, consider the [kwtsms-java
 - Phone number normalization (Arabic digits, `+`/`00` prefix, spaces, dashes)
 - Duplicate phone number removal
 - Message cleaning (emoji removal, hidden character stripping)
-- Auto-batching for >200 numbers with delay
+- Auto-batching for >500 numbers with delay
 - ERR013 queue-full retry with exponential backoff
 - Error enrichment with developer-friendly action hints
 - Credential masking in logs

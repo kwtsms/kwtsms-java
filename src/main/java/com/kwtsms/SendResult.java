@@ -71,7 +71,7 @@ public final class SendResult {
         this.blockedNumbers = first.blockedNumbers;
     }
 
-    /** Failed batches of a send to more than 200 numbers (batch 1 is the first 200); empty otherwise. */
+    /** Failed batches of a send to more than 500 numbers (batch 1 is the first 500); empty otherwise. */
     public List<BatchError> getErrors() { return errors; }
 
     /** Numbers of an OK answer that got no SMS and cost nothing: their owners block it. Empty when none. */

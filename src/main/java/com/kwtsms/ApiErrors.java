@@ -27,7 +27,7 @@ public final class ApiErrors {
         m.put("ERR005", "This account is blocked. Contact kwtSMS support.");
         // ERR006/ERR025 sample is now the 965XXXXXXXX placeholder, the old one belongs to a real person.
         m.put("ERR006", "No valid phone numbers. Make sure each number includes the country code (e.g., 965XXXXXXXX for Kuwait, not XXXXXXXX).");
-        m.put("ERR007", "Too many numbers in a single request (maximum 200). Split into smaller batches.");
+        m.put("ERR007", "Too many numbers in a single request (maximum 500). Split into smaller batches.");
         m.put("ERR008", "This sender ID is banned or not found. Sender IDs are case sensitive (\"Kuwait\" is not the same as \"KUWAIT\"). Check your registered sender IDs at kwtsms.com.");
         m.put("ERR009", "Message is empty. Provide a non-empty message text.");
         m.put("ERR010", "Account balance is zero. Recharge credits at kwtsms.com.");

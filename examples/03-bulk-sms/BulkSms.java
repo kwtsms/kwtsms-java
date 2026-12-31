@@ -16,7 +16,7 @@ public class BulkSms {
 
         String message = "Important announcement from our company.";
 
-        // sendBulk() auto-splits into batches of 200
+        // sendBulk() auto-splits into batches of 500
         // 0.5s delay between batches
         // ERR013 (queue full) retried up to 3x with 30s/60s/120s backoff
         BulkSendResult result = sms.sendBulk(recipients, message);

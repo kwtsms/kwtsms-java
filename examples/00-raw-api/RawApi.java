@@ -184,7 +184,7 @@ public class RawApi {
 
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         // 6. SEND TO MULTIPLE NUMBERS
-        //    Comma-separated, max 200 per request.
+        //    Comma-separated, max 500 per request.
         //    For >500 numbers, split into batches yourself.
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

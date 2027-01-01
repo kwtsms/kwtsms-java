@@ -392,6 +392,12 @@ public final class PhoneUtils {
         // Country-specific format validation
         ValidationResult formatCheck = validatePhoneFormat(normalized);
         if (!formatCheck.isValid()) {
+            // A Kuwait number typed without 965 looks like the start of another country's number
+            if (normalized.matches("[4569][0-9]{7}") && !trimmed.contains("+")
+                    && !trimmed.matches("(?s)(00|\\u0660\\u0660|\\u06f0\\u06f0).*")) {
+                return new ValidationResult(false, "'" + trimmed + "' has no country code or is not complete. "
+                        + "For a Kuwait number add 965 in front, for example 965XXXXXXXX", normalized);
+            }
             return formatCheck;
         }
 

@@ -14,6 +14,11 @@ class PhoneUtilsTest {
     // ── normalizePhone ──
 
     @Test
+    void normalizePhone_ivoryCoastKeepsZero() {
+        assertEquals("2250712345678", PhoneUtils.normalizePhone("2250712345678"));
+    }
+
+    @Test
     void normalizePhone_stripsPlus() {
         TestNumber.assertSame(TestNumber.get(), PhoneUtils.normalizePhone(TestNumber.variant("plus")));
     }

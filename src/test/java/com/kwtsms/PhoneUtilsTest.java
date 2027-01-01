@@ -14,6 +14,23 @@ class PhoneUtilsTest {
     // ── normalizePhone ──
 
     @Test
+    void validatePhoneInput_kuwaitNumberWithoutCountryCode() {
+        for (String raw : new String[]{"98000000", "98100000", "66000000", "41000000", "9800 0000", "098000000"}) {
+            assertFalse(PhoneUtils.validatePhoneInput(raw).isValid());
+            assertTrue(PhoneUtils.validatePhoneInput(raw).getError().contains("add 965 in front"), raw);
+        }
+        for (String raw : new String[]{"+98000000", "0098000000", "22110000", "980000000", "\u0660\u066098000000"}) {
+            assertFalse(PhoneUtils.validatePhoneInput(raw).isValid());
+            assertFalse(PhoneUtils.validatePhoneInput(raw).getError().contains("965"), raw);
+        }
+    }
+
+    @Test
+    void normalizePhone_ivoryCoastKeepsZero() {
+        assertEquals("2250712345678", PhoneUtils.normalizePhone("2250712345678"));
+    }
+
+    @Test
     void normalizePhone_stripsPlus() {
         TestNumber.assertSame(TestNumber.get(), PhoneUtils.normalizePhone(TestNumber.variant("plus")));
     }

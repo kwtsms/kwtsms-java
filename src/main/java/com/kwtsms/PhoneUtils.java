@@ -249,7 +249,8 @@ public final class PhoneUtils {
         String cc = findCountryCode(normalized);
         if (cc != null && normalized.length() > 9) {
             String local = normalized.substring(cc.length());
-            if (local.startsWith("0")) {
+            // Some countries keep the 0 (Ivory Coast): a number that is valid with it stays as it is
+            if (local.startsWith("0") && !validatePhoneFormat(normalized).isValid()) {
                 // Strip leading zeros from local part
                 int localStart = 0;
                 while (localStart < local.length() && local.charAt(localStart) == '0') {
@@ -391,6 +392,12 @@ public final class PhoneUtils {
         // Country-specific format validation
         ValidationResult formatCheck = validatePhoneFormat(normalized);
         if (!formatCheck.isValid()) {
+            // A Kuwait number typed without 965 looks like the start of another country's number
+            if (normalized.matches("[4569][0-9]{7}") && !trimmed.contains("+")
+                    && !trimmed.matches("(?s)(00|\\u0660\\u0660|\\u06f0\\u06f0).*")) {
+                return new ValidationResult(false, "'" + trimmed + "' has no country code or is not complete. "
+                        + "For a Kuwait number add 965 in front, for example 965XXXXXXXX", normalized);
+            }
             return formatCheck;
         }
 
